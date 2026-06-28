@@ -1,0 +1,16 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "skills": 
+    {
+      "name": "resource-exchange-task",
+      "description": "Use when working on a task: implementing features, fixing bugs, or building code changes that follow the ramble.md → implan.md workflow under docs/task/",
+      "location": "file://.opencode/skills/task-workflow/instructions.md"
+    },
+  "mcp": {
+    "supabase": {
+      "type": "remote",
+      "url": "https://mcp.supabase.com/mcp?project_ref=xcgbdbnypofwiepcpvbo&read_only=true&features=docs%2Cdatabase",
+      "enabled": true
+    }
+  }
+}
