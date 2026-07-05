@@ -141,7 +141,21 @@ Maintain the documented section ordering.
 
 ---
 
-## 6. Stop
+## 6. Self-Review
+
+After all artifacts are generated, verify:
+
+- **Spec coverage** — Can every requirement in the PRD be traced to a task
+  or subplan step? List gaps.
+- **No placeholders** — Scan for "TBD", "TODO", "implement later",
+  "add error handling", "write tests". Replace with concrete code.
+- **Type consistency** — Do function signatures, property names, and types
+  match across subplans? A field called `email` in subplan_backend but
+  `userEmail` in subplan_frontend is a bug.
+
+Fix issues found. Do not proceed with placeholders.
+
+## 7. Stop
 
 Once all planning artifacts have been generated, stop.
 
@@ -277,7 +291,13 @@ Structure:
 
 ## Implementation Steps
 
-## Public Interfaces
+### Consumes
+What this subplan expects from earlier subplans:
+- `function_name(param: Type) -> ReturnType` — from `subplan_backend.md`
+
+### Produces
+What this subplan exposes to later subplans:
+- `function_name(param: Type) -> ReturnType` — exact signature callers use
 
 ## Error Handling
 
@@ -302,3 +322,6 @@ Implementation steps should be explicit, ordered, and directly executable by ano
 - Every subplan must appear in exactly one execution phase within `implan.md`.
 - Every dependency between subplans must be documented.
 - The generated planning artifacts should be sufficient for another agent to complete implementation without further planning.
+- No placeholders: Every implementation step must contain concrete code. Do not write "add error handling" or "write tests" without providing the actual code. 
+  A step that says "handle edge cases" without listing them and showing how is incomplete.
+- Prefer test-driven development: Define acceptance criteria as tests before writing implementation. Each subplan step should reference the test that validates it.

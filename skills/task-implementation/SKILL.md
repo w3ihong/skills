@@ -36,37 +36,25 @@ docs/task/<task-name>/
 
 ---
 
-## 2. Read implementation plan
+## 2. Review the plan and supporting material
 
-Read:
+Read the following before executing:
 
-docs/task/<task-name>/implan.md
+- docs/task/<task-name>/implan.md — the implementation specification
+- supporting files in the same directory (diagrams, wireframes, references)
+- AGENTS.md, APP/AGENTS.md, docs/high-level/ — for project conventions
 
-Treat it as the implementation specification.
+Evaluate the plan critically:
 
----
-
-## 3. Review supporting material
-
-Review any relevant files inside the task directory, including:
-
-- diagrams
-- wireframes
-- screenshots
-- research
-- API examples
-
-Also consult:
-
-- AGENTS.md
-- APP/AGENTS.md
-- docs/high-level/
-
-for project conventions.
+- are steps clear and actionable?
+- are there gaps, contradictions, or missing edge cases?
+- do acceptance criteria seem sufficient?
+- are all prerequisites met? (completed work, existing dependencies,
+  present files, applied migrations)
 
 ---
 
-## 4. Validate prerequisites
+## 3. Validate prerequisites
 
 Before making changes, verify:
 
@@ -76,26 +64,45 @@ Before making changes, verify:
 - required migrations have been applied
 - no blocking issues exist
 
-Stop and inform the user if prerequisites are missing.
+---
+
+## 4. Stop conditions
+
+Stop and ask for clarification when:
+
+- prerequisites are not met
+- a step in the plan is ambiguous or cannot be followed as written or unsound
+- a test fails and the fix is not obvious
+- the plan contradicts established project conventions
+- you encounter unexpected behavior the plan does not address
+
+Do not guess or improvise around blockers.
 
 ---
 
-## 5. Execute the implementation
+## 5. Convert the plan to todos
 
-Implement the plan incrementally.
+Convert each phase or major step in implan.md into a todowrite item with
+status "pending".
 
-For each implementation step:
+## 6. Execute
 
+For each todo item:
+
+- mark it in_progress
 - make the required code changes
 - keep changes consistent with project conventions
 - preserve existing functionality
 - avoid unrelated refactors
+- run verification steps from the plan
+- mark it completed
 
-If a step is larger than expected, split it into smaller logical commits while preserving the overall plan.
+If a step is larger than expected, split it into smaller logical commits
+while preserving the overall plan.
 
 ---
 
-## 6. Validate
+## 7. Validate
 
 Verify that:
 
@@ -107,7 +114,7 @@ Verify that:
 
 ---
 
-## 7. Report completion
+## 8. Report completion
 
 Summarize:
 

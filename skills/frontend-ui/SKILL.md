@@ -1,191 +1,144 @@
 ---
 
 name: frontend-ui
-description: Implements new UI while maximizing component reuse and maintaining consistency with the project's design system.
+description: Implements frontend UI while maximizing component reuse and maintaining consistency with the project's design system.
 compatibility: opencode
 -----------------------
 
 # Purpose
 
-Implement new UI, pages, and components while preserving a consistent component architecture and visual language.
-
-Prioritize reuse before creating new components, and ensure all newly created UI follows the project's design system.
+Implement pages and UI components that are reusable, maintainable, and visually consistent with the project's design system.
 
 ---
 
 # When to use
 
-Use this skill whenever implementing:
+Use this skill whenever implementing or modifying frontend UI, including:
 
-* new pages
-* new UI sections
+* pages
+* layouts
 * reusable components
-* dialogs
-* cards
 * forms
+* dialogs
 * tables
 * dashboards
 * navigation
-* layouts
-* interactive UI elements
-
-This skill should be used alongside an implementation plan (`implan.md`) when the task involves frontend work.
+* interactive UI
 
 ---
 
 # Workflow
 
-## 1. Understand the UI requirements
+## 1. Understand the requirements
 
 Review the implementation plan and identify:
 
-* the required UI
-* expected interactions
-* required states
+* required UI
+* user interactions
 * responsive behavior
 * accessibility requirements
 
-Do not begin implementation until the UI requirements are understood.
-
 ---
 
-## 2. Search for reusable components
+## 2. Search for existing components
 
 Inspect:
 
-```
+```text
 app/components/
 ```
 
-Look for components that already provide similar functionality or visual structure.
+Look for existing components that satisfy or partially satisfy the requirement.
 
-Consider:
+If a suitable component exists, reuse it.
 
-* identical components
-* partial matches
-* layout primitives
-* shared form controls
-* shared display components
-* existing composition patterns
+If a similar component exists, determine whether extending it improves the component library without introducing unnecessary complexity.
 
-Avoid creating duplicate components.
+If extending the component is not beneficial, create a new reusable component instead.
 
 ---
 
-## 3. Determine whether an existing component should be extended
+## 3. Review the design system
 
-If a similar component exists, determine whether it can be safely generalized.
+Before implementing new UI, review:
 
-Only extend an existing component if doing so:
-
-* keeps the API simple
-* does not introduce unnecessary complexity
-* benefits future reuse
-* does not break existing consumers
-
-Do **not** force reuse.
-
-If adapting the existing component would make it significantly more complicated, create a new component instead.
-
----
-
-## 4. Consult the design system
-
-Before creating new UI, review:
-
-```
+```text
 docs/design/design-system.html
 ```
 
-Use it as the visual source of truth for:
-
-* spacing
-* typography
-* color usage
-* border radius
-* shadows
-* layout rhythm
-* component composition
-* interaction patterns
-* hover states
-* animations
-* responsive behavior
-
-Match the established design language rather than inventing new styles.
+Match the established visual language, including layout, spacing, typography, component composition, interaction patterns, and responsive behavior.
 
 ---
 
-## 5. Create new reusable components
+## 4. Use the project's design tokens
 
-If no suitable component exists:
+Use the design tokens defined in:
 
-* create a new reusable component under the appropriate directory in:
-
-```
-app/components/
+```text
+app/globals.css
 ```
 
-Keep components:
+Always prefer existing tokens for colors, typography, spacing, borders, border radius, shadows, transitions, and other shared styling values.
 
-* focused
-* reusable
-* composable
-* configurable through props
+Only introduce a new design token when an appropriate one does not already exist and the value is expected to be reused.
 
-Avoid embedding business logic that belongs elsewhere.
+---
+
+## 5. Build reusable components
+
+When a new component is required:
+
+* create it under `app/components/`
+* keep it focused on a single responsibility
+* expose configuration through props (`variant`, `size`, `className`, etc.) instead of creating multiple similar components
+* keep business logic outside reusable UI components whenever practical
 
 ---
 
 ## 6. Compose the page
 
-Import reusable components into the page or feature.
+Assemble pages by importing reusable components rather than duplicating markup.
 
-Prefer composition over duplication.
-
-Page-level files should primarily orchestrate components rather than contain large amounts of presentation markup.
+Page-level files should primarily compose components and coordinate behavior.
 
 ---
 
-## 7. Validate consistency
+## 7. Validate
 
-Before finishing, verify that:
+Before completing the task, verify:
 
-* existing components were reused where appropriate
+* reusable components were used where appropriate
+* new components follow the design system
+* design tokens were used wherever applicable
+* the UI is responsive and accessible
 * no unnecessary duplicate components were introduced
-* styling matches the design system
-* responsive behavior is consistent
-* accessibility has been considered
-* the component API is simple and reusable
 
 ---
 
 # Decision Rules
 
-When multiple implementation approaches exist:
+Choose the implementation approach in the following order:
 
 1. Reuse an existing component.
-2. Extend an existing reusable component.
+2. Extend an existing component if it improves reusability.
 3. Create a new reusable component.
-4. Only implement page-specific UI inline if it is clearly not reusable.
-
-Never sacrifice maintainability simply to maximize reuse.
+4. Inline page-specific UI only when it is clearly not reusable.
 
 ---
 
 # Constraints
 
 * Do not duplicate existing reusable components.
-* Do not modify shared components unless the change benefits all consumers.
-* Do not introduce inconsistent styling.
-* Keep page files focused on composition.
-* Prefer reusable primitives over one-off implementations.
-* Follow the established design system for all visual decisions.
+* Do not extend shared components unless the change benefits future consumers.
+* Keep reusable components generic and composable.
+* Keep page files focused on composition rather than presentation.
 
 ---
 
 # References
 
 * `docs/design/design-system.html`
-* `APP/components/`
+* `app/globals.css`
+* `app/components/`
 * `AGENTS.md`
 * `APP/AGENTS.md`
