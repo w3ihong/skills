@@ -1,7 +1,6 @@
 ---
 name: task-implementation
 description: Executes an existing implementation plan by making code changes described in implan.md.
-compatibility: opencode
 ---
 
 # Purpose
@@ -42,15 +41,18 @@ Read the following before executing:
 
 - docs/task/<task-name>/implan.md — the implementation specification
 - supporting files in the same directory (diagrams, wireframes, references)
-- AGENTS.md, APP/AGENTS.md, docs/high-level/ — for project conventions
+- the repo's convention docs (see `PROJECT-ADAPTER.md`) — for project conventions
 
-Evaluate the plan critically:
+Check executability and prerequisites only:
 
-- are steps clear and actionable?
-- are there gaps, contradictions, or missing edge cases?
-- do acceptance criteria seem sufficient?
+- are steps clear and actionable as written?
+- are there blockers, missing files, or unmet dependencies?
 - are all prerequisites met? (completed work, existing dependencies,
   present files, applied migrations)
+
+Full plan-quality review (requirements coverage, conventions, architecture, performance,
+technical debt) is the responsibility of `plan-evaluation`, which runs before implementation
+and persists `eval.md`. Do not redo it here.
 
 ---
 
@@ -82,7 +84,7 @@ Do not guess or improvise around blockers.
 
 ## 5. Convert the plan to todos
 
-Convert each phase or major step in implan.md into a todowrite item with
+Convert each phase or major step in implan.md into a task-tracker item with
 status "pending".
 
 ## 6. Execute
@@ -92,6 +94,7 @@ For each todo item:
 - mark it in_progress
 - make the required code changes
 - keep changes consistent with project conventions
+- for UI tasks: load the `frontend-ui` skill and follow it alongside the subplan's `Reuse:` lines (recon output takes precedence on what to mirror; `frontend-ui` governs how to shape new code)
 - preserve existing functionality
 - avoid unrelated refactors
 - run verification steps from the plan
@@ -100,17 +103,41 @@ For each todo item:
 If a step is larger than expected, split it into smaller logical commits
 while preserving the overall plan.
 
+## 6b. Execution discipline (verify oracle per task type)
+
+Detect the task type from `implan.md` and satisfy its oracle:
+
+| Type | Done when (oracle) |
+|------|--------------------|
+| New feature | each new behaviour has a test that fails if the code is removed |
+| Production bug | a reproduction test fails before the fix and passes after; revert → red again |
+| Small frontend change | static checks pass (typecheck + lint per project adapter); before/after screenshot ready for human check |
+| Same change across many files | existing tests stay green; for auth/org-scoping sweeps, a contract test proves org-A cannot read org-B at every swept endpoint |
+| Test backfill | coverage goes up; each new test fails if the covered code is mutated |
+
+Rules: vertical slices only (`test1→impl1, test2→impl2…`), never horizontal
+(all-tests-then-all-code). Test behaviour through public interfaces, not
+internals. Test ratchet: never delete or weaken a passing test to go green.
+Smallest backwards-compatible fix for bugs (accept old/new shapes); no
+adjacent refactors in a bug fix. Never merge on behalf of the human; never
+write to prod (staging only — escalate on any prod DB/DDL/product call).
+
 ---
 
 ## 7. Validate
 
-Verify that:
+Run the literal verification for the work performed:
 
 - acceptance criteria are satisfied
 - tests pass (when available)
 - linting succeeds
 - formatting is correct
 - no obvious regressions were introduced
+
+This is the implementer's self-check. The **independent** audit — spec compliance against
+`prd.md`/`implan.md`, repository conventions, side effects, and technical debt — is the
+responsibility of the `implementation-validation` skill, which runs after implementation and
+writes `docs/task/<task-name>/verification.md`. Do not substitute this self-check for it.
 
 ---
 
@@ -126,3 +153,11 @@ Summarize:
 If the plan could not be fully completed, clearly explain why.
 
 Do not rewrite implan.md unless requested.
+
+---
+
+## 9. Hand off to validation
+
+When implementation and this self-check are complete, hand off to the
+`implementation-validation` skill so it can independently audit the result and produce
+`docs/task/<task-name>/verification.md` before the task is closed.

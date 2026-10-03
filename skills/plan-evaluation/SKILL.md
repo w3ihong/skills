@@ -1,7 +1,6 @@
 ---
 name: plan-evaluation
 description: Evaluates an existing implementation plan to ensure it meets quality criteria.
-compatibility: opencode
 ---
 
 # Plan Evaluation
@@ -11,7 +10,7 @@ compatibility: opencode
 Evaluate an existing implementation plan before execution to ensure it:
 
 * Satisfies the requirements.
-* Aligns with repository conventions, PRDs, `AGENTS.md`, development guides, and architecture.
+* Aligns with repository conventions, PRDs, the repo's convention file (e.g. `AGENTS.md`), development guides, and architecture.
 * Uses sound industry-standard approaches.
 * Avoids unnecessary complexity, duplication, performance problems, and technical debt.
 * Gives the implementation agent enough direction to execute safely.
@@ -58,7 +57,7 @@ An existing implementation plan containing, where applicable:
 
 Inspect, where available:
 
-* `AGENTS.md` / `agents.md`
+* the repo's convention file (e.g. `AGENTS.md`) and development guides
 * PRDs and product requirements
 * Development guides
 * Architecture documentation
@@ -183,6 +182,12 @@ Identify opportunities to reuse existing:
 Recommend abstraction when the behavior represents a stable shared responsibility or duplication creates meaningful maintenance risk.
 
 Also flag **over-abstraction**. Do not create abstractions merely because something might be reused eventually.
+
+When subplans carry `Reuse:` lines (injected by `reuse-recon`), verify each binding:
+the exemplar exists at the cited `path:line`, the confidence is credible, and any
+plan-correction flag was addressed. If `Reuse:` lines are absent on a task that met
+the orchestrator's recon-need test, flag it HIGH (missing context for implementation),
+not BLOCKED.
 
 ### 6. Evaluate Exceptions and Technical Debt
 
@@ -384,6 +389,37 @@ A concise list of changes required before implementation.
 If passing, explicitly state that the plan is suitable for implementation.
 
 If changes are required, clearly identify what must be resolved first.
+
+## Persist to eval.md
+
+Write the evaluation to:
+
+```
+docs/task/<task-name>/eval.md
+```
+
+Begin the file with a machine-readable status line the orchestrator can parse:
+
+```markdown
+Status: PASS
+```
+
+(one of `PASS`, `PASS WITH CHANGES`, `BLOCKED`)
+
+The body contains the Results from above (findings, deviations, optimizations, required
+changes, handoff statement). The orchestrator (`task-orchestrator`) reads this status to
+decide the next step.
+
+## Status Decision Table
+
+| eval.md status       | Resulting action                                             |
+| -------------------- | ------------------------------------------------------------ |
+| `BLOCKED`            | Plan must be rewritten by `task-planning`, then re-evaluated. |
+| `PASS WITH CHANGES`  | Apply the required plan changes and re-run evaluation, unless the human approves proceeding at Gate C2. |
+| `PASS`               | Plan is suitable for implementation; proceed to Gate C2 (human review of high-level `implan.md`). |
+
+Persisting `eval.md` is mandatory whenever this skill is run as part of the workflow loop,
+so later stages and the human review have a durable record.
 
 ## Severity
 

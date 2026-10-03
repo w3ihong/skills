@@ -1,7 +1,6 @@
 ---
 name: task-planning
 description: Converts a triaged task into the requirements and implementation planning artifacts required for implementation.
-compatibility: opencode
 ---
 
 # Purpose
@@ -67,6 +66,26 @@ Use both sources when constructing the plan.
 
 ---
 
+# PM-Provided PRD Fork
+
+If `ramble.md` carries the marker `> Source: PM-provided PRD` (or an equivalent PRD-shaped
+input was provided directly), `ramble.md` is a PM-authored PRD being treated as the raw
+intent source. Handle it as follows:
+
+1. **Validate via triage, do not accept blindly.** The PM PRD may assume outdated
+   conventions or infeasible approaches. Triage reconciles it with repository evidence.
+2. **Normalize, do not re-author.** In the Define Requirements step below, transform the
+   provided PRD into `prd.md` — fill gaps from `triage.md`, mark conflicts, prune
+   solution-bias — instead of authoring requirements from scratch.
+3. **Produce a `PRD Reconciliation`.** Append a section to `prd.md` recording for each
+   significant point whether it was **accepted**, **modified**, or **rejected**, and why.
+   This is the artifact the human reviews at Gate C1.
+
+This keeps the PM's intent authoritative while making the reconciliation with repository
+reality explicit.
+
+---
+
 # Preconditions
 
 Before planning:
@@ -108,6 +127,11 @@ Do not treat unverified assumptions as requirements.
 Determine what the implementation must accomplish.
 
 For multi-domain or product-level work, create `prd.md`.
+
+When the task entered via the PM-Provided PRD fork, **normalize** the supplied PRD into
+`prd.md` rather than authoring from scratch, and record a `## PRD Reconciliation` section
+listing each significant point as accepted / modified / rejected with the reason (grounded
+in triage findings).
 
 The PRD should formalize:
 
@@ -157,6 +181,17 @@ Ensure that:
 - downstream effects identified during triage are represented where they require implementation work
 - dependencies are reflected in execution order
 - unresolved implementation-critical decisions are not silently assumed
+
+Run a **hidden-task pass** over every obvious change before finalizing
+subplans. For each obvious change, probe: signature change → every call
+site; new enum/status → every match/if/parser/serializer branch; new wire
+format → producer AND parser (+ LLM in-context examples / prompt params);
+new DB field → migration + response model + FE type/hook/render branch;
+new flag → both branches; new endpoint behaviour → auth/errors/audit;
+hardcoded value now varying → parametrize with old default; rename →
+honesty of name; tests/fixtures/seed; docs/ledger/stubs. Tag every
+implementation step `[obvious]` or `[hidden]`; zero `[hidden]` steps means
+the checklist was not run.
 
 Do not add detailed implementation decisions that are unnecessary for planning.
 
@@ -213,6 +248,19 @@ Structure:
 
 ## Open Questions
 ```
+
+When the PM-Provided PRD fork applies, append:
+
+```markdown
+## PRD Reconciliation
+
+| Item | Provided | Adopted As | Notes |
+|------|----------|------------|-------|
+| ...   | ...      | accepted / modified / rejected | why |
+```
+
+Note: this structure is used by `prd.md` only; the `implan.md` and `subplan_*.md`
+structures are unchanged.
 
 ---
 
@@ -317,11 +365,40 @@ What this subplan exposes to later subplans:
 
 Implementation steps must be explicit, ordered, and sufficient for another agent to execute without making unresolved architectural decisions.
 
+Each step uses the task shape: `### <Phase><n>. <Imperative> [obvious|hidden]`
++ Why (1–2 sentences) + Files (`path:line`, real only) + Do (concrete
+symbols/branches, no hand-waving) + Reuse (DRY: existing fn/pattern to copy)
++ Avoid (YAGNI: what NOT to build) + Test (exact command / observable) +
+Commit (conventional-commits style by default, e.g. `type(scope): msg` —
+swappable per repo). Order for a green build (backend contract →
+logic → editing → frontend); put a thin end-to-end tracer slice early when
+it de-risks the design.
+
+Subplans additionally include:
+
+```markdown
+## Docs to Read First
+
+## File Map
+
+| File | Status | Responsibility |
+|------|--------|----------------|
+| ...  | create / modify | one line |
+
+## Verification (staging e2e)
+
+## Rollback (safe revert)
+```
+
 ---
 
 # Planning Rules
 
 - Use `ramble.md` for user intent and `triage.md` for established findings.
+- Resolve implementation-critical decisions (Gate C1, `gate_requirements.md`) before
+  generating planning artifacts; do not restate unanswered decisions.
+- When a PM-provided PRD is the entry point, normalize it into `prd.md` and record a
+  `PRD Reconciliation`; do not silently rewrite or discard PM requirements.
 - Do not contradict verified triage findings without documenting the reason.
 - Every significant triage finding that affects implementation must be reflected in the appropriate planning artifact.
 - Do not silently introduce requirements, scope, or architectural decisions unsupported by the task or triage.
@@ -329,6 +406,9 @@ Implementation steps must be explicit, ordered, and sufficient for another agent
 - Prefer the smallest decomposition that provides clear ownership and execution boundaries.
 - Keep each artifact at its defined level of abstraction.
 - Produce only the artifacts necessary for the task's complexity.
+- Prefer deep modules (much functionality, small stable testable interface)
+  over shallow ones; record which modules get tests and test external
+  behaviour through public interfaces, not internals.
 
 ---
 

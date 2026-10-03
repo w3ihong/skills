@@ -1,5 +1,4 @@
 ---
-
 name: frontend-ui
 description: Implements frontend UI while maximizing component reuse and maintaining consistency with the project's design system.
 compatibility: opencode
@@ -40,12 +39,17 @@ Review the implementation plan and identify:
 
 ---
 
-## 2. Search for existing components
+## 2. Consume recon first, then search for existing components
 
-Inspect:
+Read the subplan's `Reuse:` lines (and the `reuse_recon.md` frontend section when it
+exists) before scanning: they already name the exemplar components, tokens, and
+breakpoints to mirror. Only scan for what recon did not cover.
+
+When scanning, inspect (paths relative to `APP/resource-share-next/`):
 
 ```text
-app/components/
+components/
+components/ui/
 ```
 
 Look for existing components that satisfy or partially satisfy the requirement.
@@ -72,10 +76,11 @@ Match the established visual language, including layout, spacing, typography, co
 
 ## 4. Use the project's design tokens
 
-Use the design tokens defined in:
+Use the design tokens defined in (resolve exact files via `PROJECT-ADAPTER.md`):
 
 ```text
-app/globals.css
+APP/resource-share-next/app/globals.css
+APP/resource-share-next/tailwind.config.ts
 ```
 
 Always prefer existing tokens for colors, typography, spacing, borders, border radius, shadows, transitions, and other shared styling values.
@@ -88,7 +93,7 @@ Only introduce a new design token when an appropriate one does not already exist
 
 When a new component is required:
 
-* create it under `app/components/`
+* create it under `components/` inside `APP/resource-share-next/` (primitives in `components/ui/`)
 * keep it focused on a single responsibility
 * expose configuration through props (`variant`, `size`, `className`, etc.) instead of creating multiple similar components
 * keep business logic outside reusable UI components whenever practical
@@ -138,7 +143,6 @@ Choose the implementation approach in the following order:
 # References
 
 * `docs/design/design-system.html`
-* `app/globals.css`
-* `app/components/`
+* Token files, component dirs, and verify commands: `PROJECT-ADAPTER.md` (source of truth for exact paths)
 * `AGENTS.md`
 * `APP/AGENTS.md`
