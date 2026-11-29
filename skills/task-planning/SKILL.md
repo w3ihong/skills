@@ -1,26 +1,19 @@
 ---
 name: task-planning
-description: Converts a triaged task into the requirements and implementation planning artifacts required for implementation.
+description: Converts a triaged task into planning artifacts required for implementation
 ---
 
 # Purpose
 
-Transform a task and its triage findings into a complete set of planning artifacts before implementation begins.
+Turn triaged intent into OpenSpec-style planning artifacts. No code. No eval.
 
-Depending on the task, generate either:
-
-- a single `implan.md` for self-contained work, or
-- a `prd.md`, master `implan.md`, and one or more `subplan_*.md` files for multi-domain implementations.
-
-This skill converts established requirements and technical findings into an implementation plan.
-
-It does not perform task investigation, plan evaluation, or implementation.
+Draft in this order: proposal → specs → design (only if needed) → reuse-recon binding → tasks. Stop after artifacts.
 
 ---
 
 # When to Use
 
-Use after `task-triage` when a task requires implementation planning, including:
+Use after `task-triage` when implementation is needed:
 
 - New features
 - Bug fixes
@@ -30,7 +23,7 @@ Use after `task-triage` when a task requires implementation planning, including:
 - API changes
 - UI work
 
-Run this skill before implementation.
+Run before implementation.
 
 ---
 
@@ -38,12 +31,10 @@ Run this skill before implementation.
 
 Do not use when:
 
-- The task has not been sufficiently triaged.
-- Requirements or architectural decisions are still unresolved.
+- Triage is missing or incomplete.
+- Triage has unresolved questions/decisions
 - No implementation is required.
 - The task is trivial enough to implement directly.
-
-If triage identifies unresolved decisions that prevent planning, resolve them before generating the planning artifacts.
 
 ---
 
@@ -52,375 +43,251 @@ If triage identifies unresolved decisions that prevent planning, resolve them be
 Required:
 
 ```
-
 docs/task/<task-name>/ramble.md
 docs/task/<task-name>/triage.md
+```
 
-````
+Plus resolved G1 answers already recorded in place in `triage.md` `G1 Gate Items`
+line 2 (`Lean: <original> → Decision: <verbatim>`). Reference them by D-number
+in proposal.md `## Decisions`. Do not copy unanswered items, do not restate
+unanswered decisions.
 
-`ramble.md` provides the original task intent.
+`triage.md` is ground truth, including its in-place G1 decisions. G1 answers are
+final unless they contradict triage findings — then flag it in proposal.md
+`## Decisions` (e.g. `D2 conflicts with Findings: ...`), do not silently
+override triage.
 
-`triage.md` provides the established problem, findings, affected areas, downstream effects, and relevant decisions.
-
-Use both sources when constructing the plan.
+Do not redo investigation from triage unless a fact needed for specs or tasks is genuinely missing.
 
 ---
 
 # PM-Provided PRD Fork
 
-If `ramble.md` carries the marker `> Source: PM-provided PRD` (or an equivalent PRD-shaped
-input was provided directly), `ramble.md` is a PM-authored PRD being treated as the raw
-intent source. Handle it as follows:
+If `ramble.md` carries `> Source: PM-provided PRD` (or equivalent PRD-shaped input), treat it as raw intent:
 
-1. **Validate via triage, do not accept blindly.** The PM PRD may assume outdated
-   conventions or infeasible approaches. Triage reconciles it with repository evidence.
-2. **Normalize, do not re-author.** In the Define Requirements step below, transform the
-   provided PRD into `prd.md` — fill gaps from `triage.md`, mark conflicts, prune
-   solution-bias — instead of authoring requirements from scratch.
-3. **Produce a `PRD Reconciliation`.** Append a section to `prd.md` recording for each
-   significant point whether it was **accepted**, **modified**, or **rejected**, and why.
-   This is the artifact the human reviews at Gate C1.
+1. Validate via triage. Do not accept blindly.
+2. Normalize into proposal.md + specs — do not author from scratch, do not keep a separate prd.md.
+3. Append a `## PRD Reconciliation` table to proposal.md:
 
-This keeps the PM's intent authoritative while making the reconciliation with repository
-reality explicit.
+```markdown
+## PRD Reconciliation
+
+| Item | Adopted As | Why |
+|------|------------|-----|
+| ...  | accepted / modified / rejected | reason grounded in triage |
+```
 
 ---
 
 # Preconditions
 
-Before planning:
-
-1. Confirm the task directory exists.
+1. Confirm task dir exists.
 2. Read `ramble.md`.
 3. Read `triage.md`.
-4. Understand the intended outcome and constraints.
-5. Confirm that implementation-critical decisions identified during triage are resolved.
-
-Do not repeat repository investigation already performed by triage unless information required to construct the plan is genuinely missing.
+4. Confirm G1 resolved: `triage.md` carries `<!-- G1: RESOLVED -->` (or no
+   REQUIRED/ARCH items remain unconfirmed).
 
 ---
 
 # Workflow
 
-## 1. Establish Planning Context
+## 1. Draft proposal.md
 
-Combine:
-
-- user intent from `ramble.md`
-- verified findings from `triage.md`
-- resolved decisions and constraints
-
-Distinguish:
-
-- requirements
-- technical findings
-- assumptions
-- decisions
-- implementation details
-
-Do not treat unverified assumptions as requirements.
-
----
-
-## 2. Define Requirements
-
-Determine what the implementation must accomplish.
-
-For multi-domain or product-level work, create `prd.md`.
-
-When the task entered via the PM-Provided PRD fork, **normalize** the supplied PRD into
-`prd.md` rather than authoring from scratch, and record a `## PRD Reconciliation` section
-listing each significant point as accepted / modified / rejected with the reason (grounded
-in triage findings).
-
-The PRD should formalize:
-
-- objective
-- background
-- scope
-- functional requirements
-- non-functional requirements
-- assumptions
-- constraints
-- risks
-- success criteria
-- remaining open questions
-
-Do not add requirements that are unsupported by the task or triage findings.
-
-For small, self-contained work where a PRD adds little value, capture the necessary requirements directly in `implan.md`.
-
----
-
-## 3. Define Implementation Strategy
-
-Determine the appropriate implementation structure from the established requirements and affected areas.
-
-Decide:
-
-- whether the work requires multiple implementation areas
-- which areas should be separated into subplans
-- dependencies between areas
-- implementation order
-- integration points
-- testing boundaries
-
-Prefer the smallest decomposition that keeps each subplan independently understandable and executable.
-
-Do not create subplans merely to divide files arbitrarily.
-
----
-
-## 4. Generate Planning Artifacts
-
-Generate the required artifacts using the formats defined below.
-
-Ensure that:
-
-- every relevant triage finding is accounted for
-- downstream effects identified during triage are represented where they require implementation work
-- dependencies are reflected in execution order
-- unresolved implementation-critical decisions are not silently assumed
-
-Run a **hidden-task pass** over every obvious change before finalizing
-subplans. For each obvious change, probe: signature change → every call
-site; new enum/status → every match/if/parser/serializer branch; new wire
-format → producer AND parser (+ LLM in-context examples / prompt params);
-new DB field → migration + response model + FE type/hook/render branch;
-new flag → both branches; new endpoint behaviour → auth/errors/audit;
-hardcoded value now varying → parametrize with old default; rename →
-honesty of name; tests/fixtures/seed; docs/ledger/stubs. Tag every
-implementation step `[obvious]` or `[hidden]`; zero `[hidden]` steps means
-the checklist was not run.
-
-Do not add detailed implementation decisions that are unnecessary for planning.
-
----
-
-## 5. Stop
-
-Once the planning artifacts are complete, stop.
-
-Do not evaluate the plan or begin implementation.
-
-`plan-evaluation` is responsible for the quality gate that follows.
-
----
-
-# Planning Artifact Specifications
-
-## prd.md
-
-Purpose:
-
-Defines **what** is being built or changed.
-
-It should formalize the requirements established from `ramble.md` and `triage.md`.
-
-It must not contain detailed implementation steps.
-
-Structure:
+One file: `docs/task/<task-name>/proposal.md`.
 
 ```markdown
-# Project
+# Proposal — <task-name>
 
-## Objective
+## Why
 
-## Background
+1–2 sentences. Problem + value. Nothing else.
 
-## Scope
+## What Changes
 
-### In Scope
+- Bullets, one change each.
+- Mark breaking changes: `- **BREAKING:** ...`
 
-### Out of Scope
+## Capabilities
 
-## Functional Requirements
+List each capability with its kebab-case spec path.
 
-## Non-Functional Requirements
+- New: `- New: <capability> → specs/<capability-path>/spec.md`
+- Modified: `- Modified: <capability> → specs/<capability-path>/spec.md`
 
-## Assumptions
+Paths are kebab-case, e.g. `specs/auth-login/spec.md`.
 
-## Constraints
+## Impact
 
-## Risks
+Affected services, APIs, data model, UI, deps. Short bullets.
 
-## Success Criteria
+## Decisions
+
+References to `triage.md` G1 Gate Items, one bullet each. No paraphrase, no
+duplication of the verbatim text — point at the canonical record:
+
+- `D1 [CONFIRMED]: see triage.md D1`
+- `D2 [CONFIRMED]: see triage.md D2`
+
+If a G1 answer conflicts with triage findings, flag it here
+(`D2 conflicts with Findings: ...`). Still-open items do NOT go here.
 
 ## Open Questions
+
+Still-open items only, referenced by D-number (e.g. `D3 still open
+([PROPOSED: ...]): blocks X`). Drop anything G1 resolved. If none, write `None`.
 ```
 
-When the PM-Provided PRD fork applies, append:
+Keep it short. No implementation steps here.
+
+## 2. Draft specs/<capability-path>/spec.md deltas
+
+One spec file per capability from proposal.md: `docs/task/<task-name>/specs/<capability-path>/spec.md`.
+
+Each spec holds deltas only. Every requirement uses one of four headers:
+
+- `### ADDED <name>`
+- `### MODIFIED <name>`
+- `### REMOVED <name>`
+- `### RENAMED <name> — was <old-name>`
+
+Rules:
+
+- Requirement text uses SHALL or MUST.
+- Each requirement has at least one scenario:
 
 ```markdown
-## PRD Reconciliation
+#### Scenario <name>
 
-| Item | Provided | Adopted As | Notes |
-|------|----------|------------|-------|
-| ...   | ...      | accepted / modified / rejected | why |
+WHEN <condition>
+THEN <observable outcome>
 ```
 
-Note: this structure is used by `prd.md` only; the `implan.md` and `subplan_*.md`
-structures are unchanged.
+`####` is exactly 4 hashes.
+- ADDED: description <= 500 chars. Requirement + Scenario.
+- MODIFIED: paste the full old block first, then the new Requirement + Scenario.
+- REMOVED: Reason + Migration (what replaces it, or `None`).
+- RENAMED: old name in header, Requirement + Scenario for the new name.
 
----
-
-## implan.md
-
-Purpose:
-
-Acts as the master implementation plan.
-
-Coordinates the implementation without duplicating the detailed steps contained in subplans.
-
-Structure:
+Example:
 
 ```markdown
-# Implementation Plan
+# Spec — <capability>
 
-## Overview
+### ADDED Login throttling
 
-## Implementation Strategy
+Requirement: The system SHALL lock an account for 5 minutes after 5 failed logins.
 
-## Project Structure
+#### Scenario Locked out after 5 failures
 
-## Shared Conventions
-
-## Execution Phases
-
-### Phase 1
-
-Objectives
-
-Subplans
-
-Dependencies
-
-Deliverables
-
-### Phase 2
-
-...
-
-## Integration Checkpoints
-
-## Testing Strategy
-
-## Definition of Done
+WHEN 5 failed logins occur within 10 minutes
+THEN the 6th attempt is rejected with a lockout error
 ```
 
-The plan should explicitly account for important affected areas and dependencies discovered during triage.
+No code. No file lists. Behavior only.
 
-Execution phases must define implementation order.
+## 3. Draft design.md — CONDITIONAL ONLY
 
-Every subplan must appear in exactly one execution phase.
+Create `docs/task/<task-name>/design.md` only if at least one is true:
 
----
+- Cross-cutting or multi-service change.
+- New dependency.
+- Data-model or RLS change.
+- Security, perf, or migration complexity.
+- Genuine ambiguity between approaches.
 
-## subplan_<area>.md
+Else skip design.md and draft tasks anyway.
 
-Purpose:
-
-Defines everything required to implement one independent implementation area.
-
-Use descriptive filenames.
-
-Examples:
-
-* `subplan_backend.md`
-* `subplan_frontend.md`
-* `subplan_database.md`
-* `subplan_auth.md`
-
-Structure:
+If created, use this shape:
 
 ```markdown
-# <Implementation Area>
+# Design — <task-name>
 
-## Goal
+## Context
 
-## Scope
+## Goals / Non-Goals
 
-## Dependencies
+## Decisions
 
-## Files to Create
+<X> over <Y> — reason in one line. Repeat per decision.
 
-## Files to Modify
+## Risks → Mitigations
 
-## Implementation Steps
+- Risk → mitigation. One line each.
 
-### Consumes
-What this subplan expects from earlier subplans:
-- `function_name(param: Type) -> ReturnType` — from `subplan_backend.md`
+## Migration + Rollback
 
-### Produces
-What this subplan exposes to later subplans:
-- `function_name(param: Type) -> ReturnType` — exact signature callers use
+Steps to migrate, steps to revert. `None` if not applicable.
 
-## Error Handling
+## Open Questions
 
-## Testing
-
-## Acceptance Criteria
+Deferrable-only. Anything blocking tasks must be resolved first, not listed here.
 ```
 
-Implementation steps must be explicit, ordered, and sufficient for another agent to execute without making unresolved architectural decisions.
+## 4. Run reuse-recon binding
 
-Each step uses the task shape: `### <Phase><n>. <Imperative> [obvious|hidden]`
-+ Why (1–2 sentences) + Files (`path:line`, real only) + Do (concrete
-symbols/branches, no hand-waving) + Reuse (DRY: existing fn/pattern to copy)
-+ Avoid (YAGNI: what NOT to build) + Test (exact command / observable) +
-Commit (conventional-commits style by default, e.g. `type(scope): msg` —
-swappable per repo). Order for a green build (backend contract →
-logic → editing → frontend); put a thin end-to-end tracer slice early when
-it de-risks the design.
+After proposal + specs (+ design if created), bind every capability to existing code by structural signature, not keyword grep. Follow `.opencode/skills/reuse-recon/SKILL.md`.
 
-Subplans additionally include:
+Per task this produces one line:
+
+```
+Reuse: mirror path:line (shape, conf high|med|low). Rules: ...
+```
+
+Append `NEW CODE` when no exemplar exists, or `PLAN CORRECTION` when ground truth contradicts the plan. These flags go into tasks.md, not into specs.
+
+## 5. Draft tasks.md
+
+One file: `docs/task/<task-name>/tasks.md`.
+
+- Group with `##` numbered groups (`## 1 Backend`, `## 2 Frontend`, ...).
+- Order groups and tasks by dependency. Backend contract before logic before UI.
+- Each task is one line: `- [ ] X.Y <description> + verify: <test / command / observable>`
+- Keep tasks small. One checkable outcome each.
+- Each task states its verify: exact test, command, or observable behavior.
+- The group that makes a change owns its tests + docs. No final test-only group.
+- Per-task Reuse line from step 4 under each task:
+
+```
+Reuse: mirror path:line (shape, conf high|med|low). Rules: ...
+```
+
+Add `NEW CODE` or `PLAN CORRECTION: ...` flags where they apply.
+
+Before finalizing, run a **hidden-task pass** over every obvious change. Probe: signature change → every call site; new enum/status → every match/if/parser/serializer branch; new wire format → producer AND parser (+ LLM examples / prompt params); new DB field → migration + response model + FE type/hook/render branch; new flag → both branches; new endpoint behaviour → auth/errors/audit; hardcoded value now varying → parametrize with old default; rename → honesty of name; tests/fixtures/seed; docs/ledger/stubs. Tag every task `[obvious]` or `[hidden]`; zero `[hidden]` tasks means the checklist was not run.
+
+Example:
 
 ```markdown
-## Docs to Read First
+# Tasks — <task-name>
 
-## File Map
+## 1 Backend [depends on: none]
 
-| File | Status | Responsibility |
-|------|--------|----------------|
-| ...  | create / modify | one line |
-
-## Verification (staging e2e)
-
-## Rollback (safe revert)
+- [ ] 1.1 Add login throttle to auth service [obvious] + verify: `pytest tests/test_throttle.py`
+  Reuse: mirror `src/auth/throttle.py:40` (rate-limit helper, conf high). Rules: reuse existing error shape.
+- [ ] 1.2 Audit log for lockouts [hidden] + verify: lockout row appears in audit table
+  Reuse: mirror `src/audit/log.py:12` (audit writer, conf med). Rules: write via audit helper, no direct insert.
 ```
+
+## 6. Stop
+
+Stop after proposal.md + specs + design.md (if needed) + tasks.md exist. Do not evaluate. Do not implement. `plan-evaluation` owns the gate that follows.
 
 ---
 
 # Planning Rules
 
-- Use `ramble.md` for user intent and `triage.md` for established findings.
-- Resolve implementation-critical decisions (Gate C1, `gate_requirements.md`) before
-  generating planning artifacts; do not restate unanswered decisions.
-- When a PM-provided PRD is the entry point, normalize it into `prd.md` and record a
-  `PRD Reconciliation`; do not silently rewrite or discard PM requirements.
-- Do not contradict verified triage findings without documenting the reason.
-- Every significant triage finding that affects implementation must be reflected in the appropriate planning artifact.
-- Do not silently introduce requirements, scope, or architectural decisions unsupported by the task or triage.
-- Resolve implementation-critical decisions before finalizing the plan.
-- Prefer the smallest decomposition that provides clear ownership and execution boundaries.
-- Keep each artifact at its defined level of abstraction.
-- Produce only the artifacts necessary for the task's complexity.
-- Prefer deep modules (much functionality, small stable testable interface)
-  over shallow ones; record which modules get tests and test external
-  behaviour through public interfaces, not internals.
+- Reference G1 answers from `triage.md` by D-number in proposal.md Decisions; never duplicate the verbatim text.
+- Every significant triage finding that needs work appears in specs or tasks.
+- Do not contradict triage without documenting why.
+- Do not invent requirements or scope.
+- Prefer deep modules (much functionality, small stable testable interface). Test through public interfaces, not internals.
 
 ---
 
 # Constraints
 
-* Do not write production code.
-* Do not perform full task investigation.
-* Do not redo root-cause analysis unless required information is missing.
-* Do not evaluate the plan against industry standards or repository conventions; that is the responsibility of `plan-evaluation`.
-* Do not silently redesign the architecture.
-* Do not invent requirements.
-* Do not create unnecessary subplans.
-* Do not leave implementation-critical architectural decisions unresolved.
-* Do not begin implementation.
-
+- Do not write production code.
+- Do not redo triage investigation unless a needed fact is missing.
+- Do not evaluate the plan; that is `plan-evaluation`.
+- Do not silently redesign architecture.
+- Do not leave implementation-critical decisions unresolved.

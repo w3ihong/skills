@@ -172,51 +172,67 @@ For each significant downstream effect, state why it is relevant.
 
 ## 5. Identify Decisions and Uncertainty
 
-Record information that must be resolved before planning can proceed.
+Record everything that must be resolved before planning into a single list:
+`G1 Gate Items`. Do not split across separate Required Decisions / Open
+Questions / Recommended Direction  — one item, two
+lines.
 
-Separate:
+Per-item format (two lines under each header):
 
-- **Required clarification** — prevents a sound plan from being created.
-- **Architectural decision** — requires an explicit choice.
-- **Known uncertainty** — investigation could not establish the answer.
-- **Implementation detail** — can reasonably be decided during planning or implementation.
+```markdown
+### D1 [REQUIRED] [PROPOSED: <lean>]
+Problem: <what is unknown or must be decided — 1-2 lines>
+Lean: <recommended direction — 1 line>
+```
+
+Types:
+
+- `REQUIRED` — blocks a sound plan, must be resolved at G1.
+- `ARCH` — needs an explicit architectural choice at G1.
+- `UNCERTAINTY` — investigation could not establish the answer; human input or accepted gap needed.
+
+Implementation detail never goes here — decide it during planning or
+implementation.
+
+Statuses:
+
+- `[UNRESOLVED]` — no lean yet. Line 2 is exactly `Lean: [UNRESOLVED]`.
+- `[PROPOSED: <lean>]` — triage lean, unconfirmed. Line 2 is `Lean: <lean>`.
+- `[CONFIRMED]` — human answered at G1. The orchestrator edits line 2 in
+  place, preserving history: `Lean: <original lean> → Decision: <verbatim human answer>`.
 
 Do not make architectural decisions that belong to the planning stage unless necessary to explain the diagnosis.
 
-### Interview discipline (Gate C1 input quality)
+### Question discipline (Gate G1 input quality)
 
-- Ask in rounds of 2–4 tightly-scoped questions (highest-risk first);
-  no one-at-a-time dribble, no 20-question walls. Resolve dependencies in
-  order (A before dependent B). Verify against code before asking — never
-  ask the human what the repo can answer.
-- Maintain a **Clarity Ledger** in `triage.md` (`Recommended Direction` area):
+Shape items per the canonical Asking rules in `task-orchestrator` §7 Gates —
+verify-first, tightly scoped, highest risk first. Do not restate them here.
 
-```
-CONFIRMED
-- <decision> — <answer, verbatim enough to act on>
+### G1 Gate Items ledger rule
 
-OPEN / [PROPOSED]
-- <question> — [PROPOSED: <lean>] or [UNRESOLVED]
-```
-
-- Never hallucinate: an unverified value/name/threshold is an open
-  question, not an assumption. Proposed defaults stay tagged `[PROPOSED]`
-  until the human confirms them at Gate C1.
+- Never hallucinate: an unverified value stays an open item with
+  `Lean: [UNRESOLVED]`.
+- Proposed defaults stay tagged `[PROPOSED: <lean>]` until the human confirms
+  them at Gate G1.
+- One item covers problem + lean together. No duplicate entries across
+  sections.
 
 ---
 
 ## 6. Produce Triage Output
 
 Create:
+
 ```
 docs/task/<task-name>/triage.md
 ```
-
 
 Use the following structure:
 
 ```markdown
 # Task Triage
+
+<!-- G1: PENDING — flip to RESOLVED when all REQUIRED/ARCH items are CONFIRMED -->
 
 ## Problem
 
@@ -234,32 +250,43 @@ Use the following structure:
 
 ## Risks
 
-## Required Decisions
-
 ## Recommended Direction
 
-## Open Questions
+Short overall direction (2–3 lines max) when the evidence supports one.
+Must not become an implementation plan.
+
+## G1 Gate Items
+
+### D1 [REQUIRED] [PROPOSED: <lean>]
+Problem: <what blocks planning>
+Lean: <recommended direction> or [UNRESOLVED]
 ```
 
 Only include sections that are relevant, but preserve the overall structure.
 
-`Recommended Direction` should describe the appropriate general direction when the investigation provides enough evidence. It must not become an implementation plan.
+`G1 Gate Items` is the single canonical list of what the human must resolve
+at Gate G1. Each item is two lines: `Problem:` then `Lean:` (pre-G1) or
+`Lean: <original> → Decision: <verbatim answer>` (post-G1).
 
 ---
 
-## 7. Hand Off to Gate C1
+## 7. Hand Off to Gate G1
 
-If `triage.md` contains `Required Decisions` or `Open Questions`, stop here and run the
-Gate C1 clarification step (see `task-orchestrator`):
+If `triage.md` contains any `G1 Gate Items` not marked `[CONFIRMED]`, STOP.
 
-- Present the findings and every `Required Decisions` / `Open Questions` entry to the human.
-- Ask the human to confirm or resolve each.
-- Write the answers verbatim to `docs/task/<task-name>/gate_requirements.md`.
-- Update the `Required Decisions` / `Open Questions` sections in `triage.md` to record the
-  resolutions.
+- Do not resolve human-facing decisions yourself.
+- Do not create any gate file. There is no standalone
+  `gate_requirements.md`.
+- The orchestrator presents the `G1 Gate Items` list to the human (Problem +
+  Lean per item).
+- Answers resolved at Gate G1 are recorded in place in `triage.md` line 2
+  (`Lean: <original> → Decision: <verbatim>`), status flipped to
+  `[CONFIRMED]`, and the `<!-- G1: ... -->` marker flipped to RESOLVED when
+  done. They are NOT copied into `proposal.md ## Decisions` — planning reads
+  them from `triage.md` by reference (D1, D2, ...).
 
-This gate is enforced by the orchestrator but must be honored even when the skill is run
-directly: do not silently resolve human-facing decisions yourself.
+This gate is enforced by the orchestrator but must be honored even when the
+skill is run directly: stop after `triage.md`.
 
 ---
 
@@ -310,16 +337,10 @@ Do not invent certainty to complete the triage.
 
 # Outputs
 
-The primary output is:
+The primary and only output is:
 
 ```
 docs/task/<task-name>/triage.md
-```
-
-When `Required Decisions` or `Open Questions` exist, the Gate C1 handoff also produces:
-
-```
-docs/task/<task-name>/gate_requirements.md
 ```
 
 It must provide enough factual and technical context for the planning skill to determine:
@@ -331,20 +352,24 @@ It must provide enough factual and technical context for the planning skill to d
 
 It must not contain detailed implementation steps, subplans, or production code.
 
+Do not create `prd.md`, `implan.md`, `subplan_*.md`, or `gate_*.md`.
+Gate G1 answers are recorded in place in `triage.md` `G1 Gate Items` line 2
+by the orchestrator — never copied into `proposal.md`.
+
 ---
 
 # Constraints
 
 * Do not write production code.
 * Do not create implementation plans.
-* Do not create `prd.md`, `implan.md`, or `subplan_*.md`.
+* Do not create `prd.md`, `implan.md`, `subplan_*.md`, or `gate_*.md`.
 * Do not silently redesign the system.
 * Do not treat the user's proposed solution as authoritative.
 * Do not invent repository conventions or requirements.
 * Do not investigate unrelated code.
 * Do not turn speculative downstream effects into requirements.
 * Do not duplicate the responsibilities of plan evaluation.
-* Do not silently resolve `Required Decisions` or `Open Questions` on the human's behalf; run the Gate C1 handoff instead.
+* Do not silently resolve `G1 Gate Items` on the human's behalf; stop after `triage.md` and leave them for Gate G1.
 
 ---
 
@@ -383,7 +408,7 @@ If the repository or required files cannot be accessed:
 1. Identify what could not be inspected.
 2. Do not fabricate findings.
 3. Produce only findings supported by available evidence.
-4. Mark the resulting uncertainty in `Open Questions` or `Required Decisions`.
+4. Mark the resulting uncertainty as a `G1 Gate Items` entry with `Lean: [UNRESOLVED]`.
 
 If the task cannot be understood sufficiently to identify the problem or capability gap, stop and request the specific clarification required.
 
