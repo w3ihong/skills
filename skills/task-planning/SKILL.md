@@ -1,11 +1,11 @@
 ---
 name: task-planning
-description: Converts a triaged task into planning artifacts required for implementation
+description: Converts a triaged task into native OpenSpec planning artifacts required for implementation
 ---
 
 # Purpose
 
-Turn triaged intent into OpenSpec-style planning artifacts. No code. No eval.
+Turn triaged intent into native OpenSpec planning artifacts. No code. No eval.
 
 Draft in this order: proposal → specs → design (only if needed) → reuse-recon binding → tasks. Stop after artifacts.
 
@@ -43,9 +43,13 @@ Do not use when:
 Required:
 
 ```
-docs/task/<task-name>/ramble.md
-docs/task/<task-name>/triage.md
+openspec/changes/<name>/ramble.md
+openspec/changes/<name>/triage.md
 ```
+
+The change folder is the task folder: native bundle (proposal, tasks,
+design, specs deltas) plus workflow artifacts (ramble, triage, eval,
+verification) live together under `openspec/changes/<name>/`.
 
 Plus resolved G1 answers already recorded in place in `triage.md` `G1 Gate Items`
 line 2 (`Lean: <original> → Decision: <verbatim>`). Reference them by D-number
@@ -93,7 +97,7 @@ If `ramble.md` carries `> Source: PM-provided PRD` (or equivalent PRD-shaped inp
 
 ## 1. Draft proposal.md
 
-One file: `docs/task/<task-name>/proposal.md`.
+One file: `openspec/changes/<name>/proposal.md`.
 
 ```markdown
 # Proposal — <task-name>
@@ -109,12 +113,24 @@ One file: `docs/task/<task-name>/proposal.md`.
 
 ## Capabilities
 
-List each capability with its kebab-case spec path.
+The contract between proposal and specs: every capability listed here needs
+a matching delta at `specs/<capability-path>/spec.md`, and every delta needs
+a listed capability. Research first: `openspec list --specs` for the
+inventory (or read `openspec/specs/` directly when the CLI is absent), then
+read any related spec in full before deciding what is covered.
 
-- New: `- New: <capability> → specs/<capability-path>/spec.md`
-- Modified: `- Modified: <capability> → specs/<capability-path>/spec.md`
+### New Capabilities
 
-Paths are kebab-case, e.g. `specs/auth-login/spec.md`.
+- `<capability-path>`: <brief description of what this capability covers>
+- Name a durable system behavior (e.g. `user-auth`), not the work in this
+  change (e.g. `add-login-endpoint`). Kebab-case; follow the project's
+  existing spec organization.
+
+### Modified Capabilities
+
+- `<existing-capability-path>`: <what requirement is changing>
+- Only when REQUIREMENTS change (not implementation). Use the exact existing
+  path under `openspec/specs/`. Leave empty if none.
 
 ## Impact
 
@@ -141,53 +157,62 @@ Keep it short. No implementation steps here.
 
 ## 2. Draft specs/<capability-path>/spec.md deltas
 
-One spec file per capability from proposal.md: `docs/task/<task-name>/specs/<capability-path>/spec.md`.
+One spec file per capability from proposal.md: `openspec/changes/<name>/specs/<capability-path>/spec.md`.
 
-Each spec holds deltas only. Every requirement uses one of four headers:
+Each spec holds deltas only. Title it `# Spec Delta`. For a new capability,
+open with a `## Purpose` section (1–2 sentences, 50+ characters); delete it
+for an existing capability. Group requirements under op headers (each `##`):
 
-- `### ADDED <name>`
-- `### MODIFIED <name>`
-- `### REMOVED <name>`
-- `### RENAMED <name> — was <old-name>`
+- `## ADDED Requirements` — new capabilities
+- `## MODIFIED Requirements` — changed behavior; MUST include the full updated content
+- `## REMOVED Requirements` — deprecated features; MUST include **Reason** and **Migration**
+- `## RENAMED Requirements` — name changes only, `FROM:`/`TO:` format
 
 Rules:
 
-- Requirement text uses SHALL or MUST.
+- Each requirement: `### Requirement: <name>` followed by its text (SHALL or MUST, never should/may).
 - Each requirement has at least one scenario:
 
 ```markdown
-#### Scenario <name>
+#### Scenario: <name>
 
-WHEN <condition>
-THEN <observable outcome>
+- **WHEN** <condition>
+- **THEN** <expected outcome>
 ```
 
-`####` is exactly 4 hashes.
-- ADDED: description <= 500 chars. Requirement + Scenario.
-- MODIFIED: paste the full old block first, then the new Requirement + Scenario.
-- REMOVED: Reason + Migration (what replaces it, or `None`).
-- RENAMED: old name in header, Requirement + Scenario for the new name.
+`####` is exactly 4 hashes. `openspec validate` rejects ADDED requirements without a scenario.
+- ADDED description <= 500 chars (warning; `--strict` fails it). One behavior per requirement; move examples into scenarios, split the rest into separate `### Requirement:` blocks.
+- MODIFIED: keep the existing requirement block whole — never split, trim, or rewrite it to meet the length; paste the full updated block.
+- REMOVED: **Reason** + **Migration** (what replaces it, or `None`).
+- RENAMED: name change only, `FROM:`/`TO:` format.
+- A change with no spec-level behavior at all writes no delta and sets `skip_specs: true` in `.openspec.yaml` instead (`validate` rejects a zero-delta change without it).
 
 Example:
 
 ```markdown
-# Spec — <capability>
+# Spec Delta
 
-### ADDED Login throttling
+## Purpose
 
-Requirement: The system SHALL lock an account for 5 minutes after 5 failed logins.
+Login attempt throttling for user accounts.
 
-#### Scenario Locked out after 5 failures
+## ADDED Requirements
 
-WHEN 5 failed logins occur within 10 minutes
-THEN the 6th attempt is rejected with a lockout error
+### Requirement: Login throttling
+
+The system SHALL lock an account for 5 minutes after 5 failed logins.
+
+#### Scenario: Locked out after 5 failures
+
+- **WHEN** 5 failed logins occur within 10 minutes
+- **THEN** the 6th attempt is rejected with a lockout error
 ```
 
 No code. No file lists. Behavior only.
 
 ## 3. Draft design.md — CONDITIONAL ONLY
 
-Create `docs/task/<task-name>/design.md` only if at least one is true:
+Create `openspec/changes/<name>/design.md` only if at least one is true:
 
 - Cross-cutting or multi-service change.
 - New dependency.
@@ -237,7 +262,7 @@ Append `NEW CODE` when no exemplar exists, or `PLAN CORRECTION` when ground trut
 
 ## 5. Draft tasks.md
 
-One file: `docs/task/<task-name>/tasks.md`.
+One file: `openspec/changes/<name>/tasks.md`.
 
 - Group with `##` numbered groups (`## 1 Backend`, `## 2 Frontend`, ...).
 - Order groups and tasks by dependency. Backend contract before logic before UI.

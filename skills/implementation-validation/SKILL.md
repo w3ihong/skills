@@ -15,11 +15,11 @@ Audit the real diff against the specs. Do not trust the implementer's self-check
 
 ## Inputs
 
-- `docs/task/<task-name>/specs/<cap>/spec.md` — acceptance criteria (source of truth)
-- `docs/task/<task-name>/tasks.md` — what was supposed to be done, checkbox state
-- `docs/task/<task-name>/design.md` — intended look/behaviour (if present)
-- `docs/task/<task-name>/triage.md` — problem, root cause, scope
-- `docs/task/<task-name>/eval.md` — plan-evaluation status and known deviations
+- `openspec/changes/<name>/specs/<cap>/spec.md` — acceptance criteria (source of truth)
+- `openspec/changes/<name>/tasks.md` — what was supposed to be done, checkbox state
+- `openspec/changes/<name>/design.md` — intended look/behaviour (if present)
+- `openspec/changes/<name>/triage.md` — problem, root cause, scope
+- `openspec/changes/<name>/eval.md` — plan-evaluation status and known deviations
 - The actual diff / changed files
 
 ## Workflow
@@ -34,7 +34,7 @@ Audit the real diff against the specs. Do not trust the implementer's self-check
 
 ## Report shape (verification.md)
 
-Write `docs/task/<task-name>/verification.md`:
+Write `openspec/changes/<name>/verification.md`:
 
 ```markdown
 Status: PASS

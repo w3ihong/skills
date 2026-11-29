@@ -32,7 +32,7 @@ Do not use when:
 
 ## Inputs
 
-- `docs/task/<task-name>/implan.md` and `subplan_*.md` (PLAN mode), or a
+- `openspec/changes/<name>/proposal.md` + `specs/` deltas + `tasks.md` (PLAN mode), or a
   feature description (FEATURE mode).
 - Which repos are in play. Name repos/layers NOT searched explicitly —
   they are assumed gaps.
@@ -108,7 +108,7 @@ Per capability/task:
 
 ### Phase 6 — Output
 
-(a) `docs/task/<task-name>/reuse_recon.md`:
+(a) `openspec/changes/<name>/reuse_recon.md`:
 
 ```markdown
 # Reuse Recon — <task>

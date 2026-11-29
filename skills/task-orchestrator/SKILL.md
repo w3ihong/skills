@@ -11,7 +11,7 @@ Move a task through the full loop. Derive state from artifacts. Dispatch the rig
 stage skill. Stop for human input only at G1, G2, G3.
 
 ```
-docs/task/<task-name>/          ← all task artifacts
+openspec/changes/<name>/          ← task folder: native bundle + workflow artifacts
 ```
 
 The loop:
@@ -33,8 +33,9 @@ ramble.md (raw intent, never cleaned)
                                              (Completeness / Correctness / Coherence,
                                               CRITICAL only surfaced)
   → G3
-  → CLOSE = sync deltas into docs/specs/<cap>/spec.md durable
-          + archive folder to docs/task/.complete/YYYY-MM-DD-<name>/
+  → CLOSE = merge deltas into openspec/specs/<cap>/spec.md
+          + archive folder to openspec/changes/archive/YYYY-MM-DD-<name>/
+          (CLI `openspec archive` when present, exact manual merge otherwise)
 ```
 
 Human stops:
@@ -62,15 +63,20 @@ Do not use when:
 
 ## Inputs
 
-- Task name (folder under `docs/task/`).
-- Current contents of `docs/task/<task-name>/`.
+- Task name (change folder under `openspec/changes/`).
+- Current contents of `openspec/changes/<name>/`.
 - User intent on init (raw text, pasted PRD, bug report — all go into `ramble.md` as-is).
 
 ## Workflow
 
 ### 1. Init
 
-- Create `docs/task/<task-name>/` if not already present.
+- Create `openspec/changes/<kebab-name>/`. The change folder is the task
+  folder: native bundle (proposal, tasks, design, specs deltas) plus workflow
+  artifacts (ramble, triage, eval, verification) live together.
+- Write `.openspec.yaml` so native tooling recognizes the change:
+  `schema: spec-driven` plus `goal:` and `created: YYYY-MM-DD`. No OpenSpec
+  install needed — this is just a file.
 - Write `ramble.md` from the user's words. Do not clean it up. Do not restructure.
   Raw inbox stays raw.
 - If input is a PM-provided PRD, paste it as-is and add one marker line:
@@ -98,7 +104,7 @@ List the folder contents. State comes from what exists, not from memory.
 | `tasks.md` + `eval.md`, implementation not started | G2 (pending) |
 | Implementation in progress, no `verification.md` | IMPLEMENT / VALIDATION |
 | `verification.md`, not archived | G3 (pending) |
-| Archived under `docs/task/.complete/` | Done |
+| Archived under `openspec/changes/archive/` | Done |
 
 If artifacts contradict each other, stop and ask the human. Do not guess.
 
@@ -106,7 +112,7 @@ If artifacts contradict each other, stop and ask the human. Do not guess.
 
 | Stage | Action |
 |-------|--------|
-| INIT | Scaffold folder, write `ramble.md` raw (orchestrator-owned, no skill) |
+| INIT | Scaffold `openspec/changes/<name>/` + `.openspec.yaml`, write `ramble.md` raw (orchestrator-owned, no skill) |
 | TRIAGE | Load and follow `task-triage` → `triage.md` |
 | G1 | Run G1 gate below (orchestrator-owned) |
 | PROPOSE | Load and follow `task-planning` → `proposal.md` + `specs/<cap>/spec.md` deltas + `design.md` (conditional) + `tasks.md`, with `reuse-recon` inline |
@@ -115,7 +121,7 @@ If artifacts contradict each other, stop and ask the human. Do not guess.
 | IMPLEMENT | Load and follow `task-implementation` → implement from `tasks.md` + `design.md` + specs |
 | VALIDATION | Load and follow `implementation-validation` → `verification.md` (Completeness / Correctness / Coherence, CRITICAL only surfaced) |
 | G3 | Run G3 gate below (orchestrator-owned) |
-| CLOSE | Sync deltas to `docs/specs/<cap>/spec.md` + archive (orchestrator-owned, no skill) |
+| CLOSE | Merge deltas to `openspec/specs/<cap>/spec.md` + archive (orchestrator-owned, no skill) |
 
 Dispatch, don't execute. Every stage with a named skill runs through that skill.
 
@@ -251,10 +257,21 @@ Never run recovery on prod.
 
 ### 8. CLOSE
 
-1. Sync the spec deltas into the durable specs: `docs/specs/<cap>/spec.md`.
-   Task-folder spec drafts are deltas; the docs/specs copy is the durable record.
-2. Archive the whole task folder to `docs/task/.complete/YYYY-MM-DD-<name>/`.
-3. Record the outcome (accepted / debt logged / follow-ups) in the archive.
+1. If the `openspec` CLI is installed, run `openspec archive <name> -y`
+   (G3 acceptance covers the confirmation). Otherwise merge manually with
+   identical semantics: ADDED requirements append to
+   `openspec/specs/<cap>/spec.md`; MODIFIED replace the matching requirement
+   block by name; REMOVED delete it (Reason/Migration stay in the archived
+   delta); RENAMED apply the FROM:/TO: rename. A new capability gets a new
+   spec file. A change with `skip_specs: true` archives without touching specs.
+2. The whole change folder moves to
+   `openspec/changes/archive/YYYY-MM-DD-<name>/`. Nothing is deleted; the
+   archived delta is the history.
+3. Record the outcome (accepted / debt logged / follow-ups) in the archive note.
+4. First archive under these skills is the D4 verification: confirm the CLI
+   tolerated the workflow artifacts (`ramble.md`, `triage.md`, `eval.md`,
+   `verification.md`). If it objects, split workflow files out of the change
+   folder and record the correction in PROJECT-ADAPTER.md.
 
 ## Decision Rules
 
@@ -276,8 +293,8 @@ Never run recovery on prod.
   `eval.md` (full, machine-only), `verification.md`
   (Completeness / Correctness / Coherence), `research/` + `INDEX.md`.
 - No `gate_requirements.md` / `gate_implan.md` / `gate_verification.md`.
-- Durable specs: `docs/specs/<cap>/spec.md`. Archive:
-  `docs/task/.complete/YYYY-MM-DD-<name>/`.
+- Durable specs: `openspec/specs/<cap>/spec.md`. Archive:
+  `openspec/changes/archive/YYYY-MM-DD-<name>/`.
 
 ## Constraints
 
@@ -293,6 +310,7 @@ Never run recovery on prod.
 - No code change needed: triage says so → close with a note, archive. Do not
   force PROPOSE / IMPLEMENT.
 - Mid-loop resume: re-derive state from artifacts every run. Never assume.
+- Legacy layout: in-flight tasks under `docs/task/` stay there; finish them under the old layout. New tasks always start under `openspec/changes/`.
 - Conflicting artifacts: stop, ask the human.
 - Trivial task: Lane A path. Skip `design.md`, skip eval gate, G2 light.
 - Prod bug with no repro: Lane C stays blocked until a reproduce script shows

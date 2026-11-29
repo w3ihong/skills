@@ -23,7 +23,7 @@ Do not use when no plan exists, requirements are still unclear, the task is triv
 
 ## Inputs
 
-Required: the plan under `docs/task/<task-name>/` — `proposal.md`, `specs/<cap>/spec.md`, `design.md`, `tasks.md` (or `implan.md` on older tasks).
+Required: the plan under `openspec/changes/<name>/` — `proposal.md`, `specs/<cap>/spec.md`, `design.md`, `tasks.md` (or `implan.md` on older tasks).
 
 Also read: `triage.md`, `ramble.md`, the repo convention file (`AGENTS.md`), architecture docs, and the existing code the plan touches. Prefer repo evidence over guesses.
 
@@ -48,7 +48,7 @@ The full `eval.md` is written for the record. The orchestrator shows the human a
 
 ## Persist to eval.md
 
-Write `docs/task/<task-name>/eval.md`. Start with exactly:
+Write `openspec/changes/<name>/eval.md`. Start with exactly:
 
 ```markdown
 Status: PASS

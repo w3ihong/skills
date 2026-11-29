@@ -42,7 +42,7 @@ For trivial, fully understood changes, triage may be skipped.
 
 Required:
 
-- `docs/task/<task-name>/ramble.md`
+- `openspec/changes/<name>/ramble.md`
 
 Repository context should be inspected as needed to understand the task.
 
@@ -88,6 +88,7 @@ Look for:
 - authentication/authorization boundaries
 - relevant tests
 - applicable architecture or project documentation
+- durable specs: `openspec/specs/<cap>/spec.md` for every affected capability — existing specified behaviour is ground truth alongside code. Cite requirement names. If a durable spec contradicts the code, flag it; do not silently prefer either.
 
 Prefer repository evidence over assumptions.
 
@@ -224,7 +225,7 @@ verify-first, tightly scoped, highest risk first. Do not restate them here.
 Create:
 
 ```
-docs/task/<task-name>/triage.md
+openspec/changes/<name>/triage.md
 ```
 
 Use the following structure:
@@ -340,7 +341,7 @@ Do not invent certainty to complete the triage.
 The primary and only output is:
 
 ```
-docs/task/<task-name>/triage.md
+openspec/changes/<name>/triage.md
 ```
 
 It must provide enough factual and technical context for the planning skill to determine:

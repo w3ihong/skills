@@ -13,15 +13,15 @@ Read `tasks.md` + `design.md` (if present) + `specs/<cap>/spec.md` + `PROJECT-AD
 
 ## When to Use
 
-Use when `docs/task/<task-name>/tasks.md` (or legacy `implan.md`) exists. If no plan exists, run task-planning first.
+Use when `openspec/changes/<name>/tasks.md` (or legacy `implan.md`) exists. If no plan exists, run task-planning first.
 
 ## Inputs
 
 Read before touching code:
 
-- `docs/task/<task-name>/tasks.md` — the task list; source of truth for what to do and in what order
-- `docs/task/<task-name>/design.md` — how it should look/behave (if present)
-- `docs/task/<task-name>/specs/<cap>/spec.md` — acceptance criteria per capability
+- `openspec/changes/<name>/tasks.md` — the task list; source of truth for what to do and in what order
+- `openspec/changes/<name>/design.md` — how it should look/behave (if present)
+- `openspec/changes/<name>/specs/<cap>/spec.md` — acceptance criteria per capability
 - `PROJECT-ADAPTER.md` — repo conventions and exact verify commands
 - Supporting files in the task folder (diagrams, refs)
 
@@ -37,7 +37,7 @@ Checkboxes in `tasks.md` are the progress record: `- [ ]` means pending, `- [x]`
 
 ## Workflow
 
-1. **Locate the task** at `docs/task/<task-name>/`.
+1. **Locate the task** at `openspec/changes/<name>/`.
 2. **Read** the inputs above. Check executability only: steps clear, files exist, dependencies present, migrations applied. Plan quality is plan-evaluation's job (see `eval.md`). Do not redo it.
 3. **Stop conditions.** Stop and ask when: prerequisites are missing, a step is ambiguous or unsound, a test fails with no obvious fix, the plan contradicts repo conventions, or behavior appears that the plan does not cover. Do not guess past blockers.
 4. **Execute in order.** Mark the current task in progress, make the change, keep it consistent with conventions, preserve existing behavior, avoid unrelated refactors. For UI tasks: follow the task's `Reuse:` lines for what to mirror; general shaping follows the frontend guide.

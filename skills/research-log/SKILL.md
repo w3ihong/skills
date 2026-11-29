@@ -41,9 +41,9 @@ Two modes:
    and needed a fetch). Otherwise skip.
 2. Derive kebab-case `<slug>` from the question
    (e.g. `ig-login-no-fb-page`).
-3. Dedupe against `docs/task/<task-name>/research/INDEX.md`; update in
+3. Dedupe against `openspec/changes/<name>/research/INDEX.md`; update in
    place if the question already exists (append a dated note).
-4. Write `docs/task/<task-name>/research/<YYYYMMDD>_<slug>.md`:
+4. Write `openspec/changes/<name>/research/<YYYYMMDD>_<slug>.md`:
 
 ```markdown
 # Research: <the external question, as a question>
@@ -67,7 +67,7 @@ Two modes:
 ```
 
 5. Index: append a row (newest first) to
-   `docs/task/<task-name>/research/INDEX.md`:
+   `openspec/changes/<name>/research/INDEX.md`:
 
 ```markdown
 # Research Index
