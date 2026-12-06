@@ -170,13 +170,14 @@ A gate is a **hard stop to ask the human**, never a guess:
 
 ### GATE C2 — Review high-level implan (before implementation)
 
-1. Present the high-level `implan.md`: Overview, Implementation Strategy, Execution Phases
-   (objectives and subplans), Testing Strategy, Definition of Done.
-2. Present the `eval.md` status and its key findings (required plan changes if any).
-3. Ask the human to approve implementation or request changes.
-4. If changes requested: rewind to PLANNING, apply them, re-run PLAN-EVALUATION, and return
+1. Present `implan.md` in full (short by template cap) plus the `eval.md`
+   verdict line only: Status + BLOCKERs + required plan changes. MEDIUM / LOW
+   findings are collapsed or linked, not pasted. Subplans are linked, never
+   pasted, unless the human asks for one.
+2. Ask the human to approve implementation or request changes.
+3. If changes requested: rewind to PLANNING, apply them, re-run PLAN-EVALUATION, and return
    to C2.
-5. If approved: write `docs/task/<task-name>/gate_implan.md` with the decision and any notes,
+4. If approved: write `docs/task/<task-name>/gate_implan.md` with the decision and any notes,
    then proceed to IMPLEMENTATION.
 
 ### GATE C3 — Review verification report (before close)

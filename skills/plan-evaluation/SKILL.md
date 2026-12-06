@@ -416,7 +416,7 @@ decide the next step.
 | -------------------- | ------------------------------------------------------------ |
 | `BLOCKED`            | Plan must be rewritten by `task-planning`, then re-evaluated. |
 | `PASS WITH CHANGES`  | Apply the required plan changes and re-run evaluation, unless the human approves proceeding at Gate C2. |
-| `PASS`               | Plan is suitable for implementation; proceed to Gate C2 (human review of high-level `implan.md`). |
+| `PASS` | Plan is suitable for implementation; proceed to Gate C2 (human review of `implan.md` + Status + BLOCKERs; subplans linked, not pasted). |
 
 Persisting `eval.md` is mandatory whenever this skill is run as part of the workflow loop,
 so later stages and the human review have a durable record.

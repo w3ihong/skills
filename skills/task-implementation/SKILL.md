@@ -84,8 +84,11 @@ Do not guess or improvise around blockers.
 
 ## 5. Convert the plan to todos
 
-Convert each phase or major step in implan.md into a task-tracker item with
-status "pending".
+The checkboxes in `implan.md` Execution phases are the progress record:
+`- [ ]` means pending, `- [x]` means done. Check a box only after its
+verify step passes. A phase box means its whole subplan is done.
+
+On a fresh session, retrieve enough context and resume at the first unchecked box in phase order.
 
 ## 6. Execute
 
@@ -152,7 +155,7 @@ Summarize:
 
 If the plan could not be fully completed, clearly explain why.
 
-Do not rewrite implan.md unless requested.
+Do not rewrite implan.md except to check its boxes as work completes, unless requested.
 
 ---
 

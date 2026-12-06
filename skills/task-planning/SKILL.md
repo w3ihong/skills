@@ -150,6 +150,9 @@ Do not add requirements that are unsupported by the task or triage findings.
 
 For small, self-contained work where a PRD adds little value, capture the necessary requirements directly in `implan.md`.
 
+Lane A (trivial: undisputed, <3 files, no migration, no arch decision): `implan.md`
+only, no subplan files. Its Execution phases are the checklist.
+
 ---
 
 ## 3. Define Implementation Strategy
@@ -268,9 +271,11 @@ structures are unchanged.
 
 Purpose:
 
-Acts as the master implementation plan.
-
-Coordinates the implementation without duplicating the detailed steps contained in subplans.
+Single G2 review doc and task checklist. Reading it alone gives a
+high-level implementation idea: core flow reused, approach taken, data
+model introduced. Detail lives in subplans. Keep it to 1–2 pages (soft
+cap); large data models are summarized with a link to the owning subplan
+section.
 
 Structure:
 
@@ -279,36 +284,29 @@ Structure:
 
 ## Overview
 
-## Implementation Strategy
+## Reused flow
 
-## Project Structure
+## Approach
 
-## Shared Conventions
+## Data model
 
-## Execution Phases
+## Execution phases
 
-### Phase 1
+- [ ] 1.1 One-line summary → subplan_<area>.md §<n>
+- [ ] 1.2 ...
 
-Objectives
+## Testing
 
-Subplans
-
-Dependencies
-
-Deliverables
-
-### Phase 2
-
-...
-
-## Integration Checkpoints
-
-## Testing Strategy
-
-## Definition of Done
+## Done
 ```
 
-The plan should explicitly account for important affected areas and dependencies discovered during triage.
+Checklist rules: every item is one line referencing its subplan section
+(G1 D3: no `tasks.md`, no checkboxes in subplans). The implementer checks
+a box only after its verify passes; a phase box means its whole subplan is
+done. A fresh session resumes at the first unchecked box in phase order.
+
+The plan should explicitly account for important affected areas and dependencies
+discovered during triage.
 
 Execution phases must define implementation order.
 
@@ -364,6 +362,8 @@ What this subplan exposes to later subplans:
 ```
 
 Implementation steps must be explicit, ordered, and sufficient for another agent to execute without making unresolved architectural decisions.
+
+Progress is recorded in `implan.md`. Subplans carry no checkboxes.
 
 Each step uses the task shape: `### <Phase><n>. <Imperative> [obvious|hidden]`
 + Why (1–2 sentences) + Files (`path:line`, real only) + Do (concrete
