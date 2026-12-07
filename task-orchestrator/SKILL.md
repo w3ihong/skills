@@ -1,0 +1,263 @@
+---
+name: task-orchestrator
+description: Drives a task through the workflow loop ramble → triage → gate C1 → planning → plan-evaluation (eval.md) → gate C2 → implementation → implementation-validation (verification.md) → gate C3 → close. Determines task state from the task folder's artifacts, dispatches to the right stage skill, and pauses to ask the human only at gates C1, C2, and C3. Use when starting or resuming a task ("start a task", "new task", "orchestrate", PM-provided PRD).
+---
+
+# Task Orchestrator
+
+## Purpose
+
+Drive a task through the entire workflow loop, running each stage automatically and pausing
+only at the three human gates. The orchestrator is the controller: it figures out where a
+task is in the loop from its artifacts, invokes the correct stage skill, and enforces the
+gates.
+
+```
+docs/task/<task-name>/          ← all task artifacts (ramble, triage, prd, implan,
+                                   subplan_*, eval, verification, gate_*)
+```
+
+The loop is:
+
+```
+Inbox (user intent or PM-provided PRD)
+  → INIT (scaffold task folder + ramble.md)
+  → TRIAGE (skill: task-triage)            → triage.md
+  → GATE C1 (clarify requirements)          → gate_requirements.md
+  → PLANNING (skill: task-planning)         → prd.md (+PRD Reconciliation) + implan.md + subplan_*
+  → PLAN-EVALUATION (skill: plan-evaluation) → eval.md  (PASS | PASS WITH CHANGES | BLOCKED)
+  → GATE C2 (review high-level implan)       → gate_implan.md
+  → IMPLEMENTATION (skill: task-implementation)
+  → IMPLEMENTATION-VALIDATION (skill: implementation-validation) → verification.md (PASS | PASS WITH ISSUES | FAIL)
+  → GATE C3 (review verification report)     → gate_verification.md
+  → CLOSE (task accepted; move to .complete)
+```
+
+The human is involved at exactly three points:
+
+- **C1**: clarify requirements / resolve `Required Decisions` and `Open Questions` after
+  triage, before the PRD is created.
+- **C2**: review the high-level `implan.md` (and the `eval.md` report) before implementation.
+- **C3**: review the `verification.md` report before the task is accepted and closed.
+
+Everything else runs autonomously.
+
+## When to Use
+
+Use when:
+
+- Starting a new task ("start a task", "new task", "kick off", "orchestrate").
+- Resuming an existing task and needing to know which stage is next.
+- Task state is ambiguous and must be derived from artifacts.
+- A PM has supplied a PRD to feed into the workflow.
+
+## When NOT to Use
+
+Do not use when:
+
+- The stage is already known and a specific skill should run directly (run the stage skill).
+- The task is trivial and only ramble → implementation is warranted without gates.
+- Investigating or planning a single stage in isolation.
+
+## Inputs
+
+- A task name (folder under `docs/task/`).
+- The current contents of `docs/task/<task-name>/`.
+- The user's input (raw intent or a PM-provided PRD) on init.
+
+## Workflow
+
+## 1. Determine Task State
+
+List the artifacts in `docs/task/<task-name>/` and derive the current stage:
+
+| Artifacts present                                        | State                                  |
+| -------------------------------------------------------- | -------------------------------------- |
+| no `ramble.md`                                           | INIT (scaffold)                        |
+| `ramble.md` only                                         | TRIAGE                                 |
+| `triage.md`, no `gate_requirements.md`                   | GATE C1 (pending)                      |
+| `gate_requirements.md` (resolved), no `prd.md`/`implan.md` | PLANNING                             |
+| `implan.md`, no `eval.md`                                | PLAN-EVALUATION                        |
+| `eval.md` PASS, no `gate_implan.md`                      | GATE C2 (pending)                      |
+| `gate_implan.md` approved                                | IMPLEMENTATION                         |
+| implementation reported done, no `verification.md`       | IMPLEMENTATION-VALIDATION              |
+| `verification.md`, no accepted `gate_verification.md`    | GATE C3 (pending)                      |
+| `gate_verification.md` accepted                          | CLOSE                                  |
+
+Dispatch according to the table below. If the state is ambiguous (e.g., status values
+missing or contradictory), ask the human rather than guessing.
+
+## 2. Dispatch Table
+
+| Stage                   | Action                                                            |
+| ----------------------- | ----------------------------------------------------------------- |
+| INIT                    | Scaffold `docs/task/<task-name>/`, write `ramble.md` (see below)   |
+| TRIAGE                  | Load and follow the `task-triage` skill                            |
+| GATE C1                 | Run the C1 gate (see Gate Mechanics)                               |
+| PLANNING                | Load and follow the `task-planning` skill                          |
+| PLAN-EVALUATION         | Load and follow the `plan-evaluation` skill → writes `eval.md`     |
+| GATE C2                 | Run the C2 gate (see Gate Mechanics)                               |
+| IMPLEMENTATION          | Load and follow the `task-implementation` skill                    |
+| IMPLEMENTATION-VALIDATION | Load and follow the `implementation-validation` skill             |
+| GATE C3                 | Run the C3 gate (see Gate Mechanics)                               |
+| CLOSE                   | Finalize: update docs if needed, move task to completed state      |
+
+## 3. Init
+
+- Create `docs/task/<task-name>/`.
+- If the user provided raw intent: write `ramble.md` from their words.
+- If the user provided a **PM-provided PRD**: copy it as `ramble.md` and add a marker line
+  `> Source: PM-provided PRD`. Triage will validate it; planning will normalize it.
+- Detect the **lane** at INIT (ask if ambiguous) and record it in `ramble.md` header:
+
+| Lane | When | Path |
+|------|------|------|
+| A — trivial fast-track | undisputed, <3 files, no migration/arch decision | ramble → triage (light) → C1 (light) → `implan.md` only → implement → self-check → C3 (light). Skip C2 and `eval.md` unless triage disagrees |
+| B — standard | default; anything else | full loop + `reuse-recon` gate between PLANNING and PLAN-EVALUATION; frontend work also runs `design-token-recon` before implementation; implementation consults `frontend-ui` for UI tasks |
+| C — prod-bug | live/prod defect or data loss | triage (reproduce-first) → C1 → planning → eval → C2 → implement (red→green) → `implementation-validation` prod-bug branch → C3 with recovery preview gate |
+
+Lane choice is revisited at C1 if triage evidence contradicts it.
+
+## 3b. Recon-need test (per task, not per history)
+
+Evaluate at INIT, revisit at C1 from triage evidence. Recon runs when **any** holds:
+
+- the plan touches code not read this session;
+- 2+ candidate exemplars exist for a capability (divergence must be recorded);
+- the task adds DB tables, endpoints, RLS policies, or views;
+- frontend work touches surfaces not read this session.
+
+Otherwise recon is skipped (Lane A path). Running recon is the orchestrator's job:
+when the test says needed, dispatch `reuse-recon` (plus `design-token-recon` for UI
+surfaces) automatically between PLANNING and PLAN-EVALUATION. There is no
+"blocked for missing recon" status; need means run. When skipped, record one line
+in the `ramble.md` header (`Recon: skipped - <reason>`) so the skip is auditable.
+
+## 4. Decision Tables
+
+After `PLAN-EVALUATION` reads `eval.md`:
+
+| eval.md status       | Orchestrator action                                                       |
+| -------------------- | ------------------------------------------------------------------------- |
+| `BLOCKED`            | Rewind to PLANNING (apply required changes, re-plan) then re-evaluate.     |
+| `PASS WITH CHANGES`  | Apply the required plan changes, re-run PLAN-EVALUATION; or proceed if the human approves the deviations at C2. |
+| `PASS`               | Proceed to GATE C2.                                                        |
+
+After `IMPLEMENTATION-VALIDATION` reads `verification.md`:
+
+| verification.md status | Orchestrator action                                                |
+| ---------------------- | ------------------------------------------------------------------ |
+| `FAIL`                 | Patch loop: re-run IMPLEMENTATION on the failing items; or rewind to PLANNING if the plan itself is at fault. |
+| `PASS WITH ISSUES`     | Fix the recommended items now (re-implement) or log them as accepted tech debt; then proceed to GATE C3. |
+| `PASS`                 | Proceed to GATE C3.                                                  |
+
+When lowest effort suffices and the status is ambiguous, ask the human.
+
+## 5. Gate Mechanics
+
+A gate is a **hard stop to ask the human**, never a guess:
+
+### GATE C1 — Clarify requirements (after triage, before PRD)
+
+1. Present a concise summary of `triage.md`: problem, root cause / gap, affected areas,
+   downstream effects, risks.
+2. Present every `Required Decisions` and `Open Questions` entry.
+3. Ask the human to confirm or resolve each (use your platform's
+    structured-question feature when available, otherwise a plain list).
+4. Write the answers verbatim to `docs/task/<task-name>/gate_requirements.md`.
+5. Update `triage.md` `Required Decisions` / `Open Questions` to record resolutions.
+6. Only then proceed to PLANNING.
+
+### GATE C2 — Review high-level implan (before implementation)
+
+1. Present `implan.md` in full (short by template cap) plus the `eval.md`
+   verdict line only: Status + BLOCKERs + required plan changes. MEDIUM / LOW
+   findings are collapsed or linked, not pasted. Subplans are linked, never
+   pasted, unless the human asks for one.
+2. Ask the human to approve implementation or request changes.
+3. If changes requested: rewind to PLANNING, apply them, re-run PLAN-EVALUATION, and return
+   to C2.
+4. If approved: write `docs/task/<task-name>/gate_implan.md` with the decision and any notes,
+   then proceed to IMPLEMENTATION.
+
+### GATE C3 — Review verification report (before close)
+
+1. Present `verification.md`: status, findings, side effects, tech-debt items, recommendation.
+2. Lane C only: present the recovery preview (idempotent script + `--dry-run`
+   counts + reversible boundary) and require explicit human approval before
+   anything touches prod. Never auto-run recovery.
+3. Ask the human to accept the task, request fixes, or log debt.
+3. If fixes requested: rewind to IMPLEMENTATION (or PLANNING if the plan is at fault).
+4. If accepted: write `docs/task/<task-name>/gate_verification.md` with the decision, then
+   CLOSE the task (move to `.complete` / record as done).
+
+Gate files are the durable record of human decisions and must be written immediately after
+the human answers, never fabricated.
+
+## Decision Rules
+
+- **Autonomy between gates**: never ask the human for input between C1, C2, and C3 unless the
+  task state is genuinely ambiguous.
+- **Explicit statuses only**: branch only on machine-readable status lines in `eval.md` and
+  `verification.md`. Ambiguous → ask.
+- **Minimal loop**: prefer the smallest rewind that resolves an issue (patch → re-implement →
+  re-plan, not full restart).
+- **Guardrail**: never resolve a human decision yourself. Write the gate file, then proceed
+  only on the recorded outcome.
+
+## Outputs
+
+- The task proceeds through its stages; gate files `gate_requirements.md`,
+  `gate_implan.md`, `gate_verification.md` record human decisions.
+- Stage skills produce their own artifacts (`triage.md`, `prd.md`, `implan.md`,
+  `subplan_*.md`, `eval.md`, `verification.md`).
+- Lane B writes `reuse_recon.md` (+ per-task `Reuse:` blocks); frontend work
+  writes a token-recon report section inside it.
+- External findings (provider docs, vendor constraints) persist via the
+  `research-log` skill to `docs/task/<task-name>/research/` + `INDEX.md`
+  instead of living only in chat.
+
+## Constraints
+
+- Do not perform triage, planning, evaluation, implementation, or validation yourself; load
+  and follow the respective stage skill.
+- Do not fabricate gate decisions or statuses.
+- Do not skip gates.
+- Do not write production code as part of orchestration.
+
+## Edge Cases
+
+### PM-Provided PRD
+
+Init copies the PRD as `ramble.md` with the PM-provided marker; TRIAGE validates it against
+the repo; PLANNING normalizes it into `prd.md` and records a `PRD Reconciliation`.
+
+### Trivial Task
+
+If triage or the human determines the task is trivial (undisputed, no repo investigation
+needed), skip heavy gates: produce `implan.md` directly and validate minimally.
+
+### No Code Change Required
+
+If triage concludes no implementation is needed, close the task with a note instead of
+forcing PLANNING/IMPLEMENTATION. Record this in the task folder.
+
+### Mid-Loop Resume
+
+Re-derive state from artifacts on every orchestration invocation; never assume prior state.
+
+### Conflicting Artifacts
+
+If the artifacts contradict each other (e.g., `eval.md` PASS but `gate_implan.md` unchanged),
+stop and ask the human how to proceed.
+
+## Failure Handling
+
+If a stage skill reports inability to complete (blocked triage, BLOCKED eval, broken plan):
+
+1. Identify the reason from the stage output.
+2. Follow the appropriate decision table to rewind or patch.
+3. Ask the human when a decision is required to proceed.
+
+If the task folder is missing or unreadable, identify what is missing and ask for the task
+name or correct path before proceeding.
