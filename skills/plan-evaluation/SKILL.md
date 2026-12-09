@@ -410,13 +410,21 @@ The body contains the Results from above (findings, deviations, optimizations, r
 changes, handoff statement). The orchestrator (`task-orchestrator`) reads this status to
 decide the next step.
 
+## Machine-only rule
+
+Always write the full `eval.md` for the record. The human at Gate C2 sees
+only the verdict line: Status + BLOCKERs (if any) + required plan changes.
+HIGH / MEDIUM / LOW findings are collapsed or linked, and safe ones are
+auto-applied without asking. Do not paste the full audit into the gate.
+Lane A: eval still runs, but there is no eval gate; its verdict feeds G2 light.
+
 ## Status Decision Table
 
 | eval.md status       | Resulting action                                             |
 | -------------------- | ------------------------------------------------------------ |
 | `BLOCKED`            | Plan must be rewritten by `task-planning`, then re-evaluated. |
 | `PASS WITH CHANGES`  | Apply the required plan changes and re-run evaluation, unless the human approves proceeding at Gate C2. |
-| `PASS` | Plan is suitable for implementation; proceed to Gate C2 (human review of `implan.md` + Status + BLOCKERs; subplans linked, not pasted). |
+| `PASS` | Plan is suitable for implementation; proceed to G2 (human review of `implan.md` + Status + BLOCKERs; subplans linked, not pasted). |
 
 Persisting `eval.md` is mandatory whenever this skill is run as part of the workflow loop,
 so later stages and the human review have a durable record.

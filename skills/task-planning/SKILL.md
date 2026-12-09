@@ -56,7 +56,7 @@ Required:
 docs/task/<task-name>/ramble.md
 docs/task/<task-name>/triage.md
 
-````
+```
 
 `ramble.md` provides the original task intent.
 
@@ -79,7 +79,8 @@ intent source. Handle it as follows:
    solution-bias — instead of authoring requirements from scratch.
 3. **Produce a `PRD Reconciliation`.** Append a section to `prd.md` recording for each
    significant point whether it was **accepted**, **modified**, or **rejected**, and why.
-   This is the artifact the human reviews at Gate C1.
+   Only for complex tasks that produce a `prd.md`; implan-only tasks skip
+   both the `prd.md` and the reconciliation (triage Gate Log is the record).
 
 This keeps the PM's intent authoritative while making the reconciliation with repository
 reality explicit.
@@ -290,9 +291,20 @@ Structure:
 
 ## Data model
 
+## Decisions
+
+<system-wide choices: `X over Y — reason`, one line each. G1/G2 context lives
+in triage.md Gate Log; this section holds only what the implementer needs.>
+
+## Risks → Mitigations
+
+## Migration + Rollback
+
+<steps to migrate, steps to revert. `None` if not applicable.>
+
 ## Execution phases
 
-- [ ] 1.1 One-line summary → subplan_<area>.md §<n>
+- [ ] 1.1 One-line summary → subplan_<area>.md §<n> (or implan § when implan-only)
 - [ ] 1.2 ...
 
 ## Testing
@@ -300,8 +312,7 @@ Structure:
 ## Done
 ```
 
-Checklist rules: every item is one line referencing its subplan section
-(G1 D3: no `tasks.md`, no checkboxes in subplans). The implementer checks
+Checklist rules: every item is one line referencing its subplan section. When implan-only, lists the task directly. The implementer checks
 a box only after its verify passes; a phase box means its whole subplan is
 done. A fresh session resumes at the first unchecked box in phase order.
 
@@ -356,9 +367,19 @@ What this subplan exposes to later subplans:
 
 ## Error Handling
 
+## Decisions
+
+<X over Y — reason, one line each. Detail for this area only.>
+
+## Risks → Mitigations
+
 ## Testing
 
 ## Acceptance Criteria
+
+## Migration + Rollback
+
+<steps to migrate, steps to revert for this area. `None` if not applicable.>
 ```
 
 Implementation steps must be explicit, ordered, and sufficient for another agent to execute without making unresolved architectural decisions.
@@ -372,7 +393,9 @@ symbols/branches, no hand-waving) + Reuse (DRY: existing fn/pattern to copy)
 Commit (conventional-commits style by default, e.g. `type(scope): msg` —
 swappable per repo). Order for a green build (backend contract →
 logic → editing → frontend); put a thin end-to-end tracer slice early when
-it de-risks the design.
+it de-risks the design. Reuse lines: every step carries one
+(`Reuse: mirror path:line (shape, conf high|med|low). Rules: ...`); standalone
+`reuse_recon.md` exists only on divergence / correction / genuinely new code.
 
 Subplans additionally include:
 
@@ -394,8 +417,8 @@ Subplans additionally include:
 
 # Planning Rules
 
-- Use `ramble.md` for user intent and `triage.md` for established findings.
-- Resolve implementation-critical decisions (Gate C1, `gate_requirements.md`) before
+- Use `ramble.md` for user intent and `triage.md` (including its Gate Log) for established findings.
+- Resolve implementation-critical decisions (Gate C1, recorded in `triage.md` Gate Log) before
   generating planning artifacts; do not restate unanswered decisions.
 - When a PM-provided PRD is the entry point, normalize it into `prd.md` and record a
   `PRD Reconciliation`; do not silently rewrite or discard PM requirements.

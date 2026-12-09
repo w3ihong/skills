@@ -260,7 +260,25 @@ Write:
 docs/task/<task-name>/verification.md
 ```
 
-Containing:
+Begin with exactly:
+
+```markdown
+Status: PASS
+```
+
+(one of `PASS` / `PASS WITH ISSUES` / `FAIL`). Then:
+
+- **Scorecard:** Completeness / Correctness / Coherence, one line each (met / gaps).
+- **Findings:** each with severity (**CRITICAL** / **WARNING** / **SUGGESTION**),
+  category (spec / convention / side effect / debt / verification), spec item,
+  problem, why it matters, evidence (`file:line`, command output), remediation.
+- **Side effects** and **tech debt** sections (or "none").
+- **Verification evidence:** commands run + results.
+- **Recommendation:** fix now / accept as debt / rewind to planning / proceed to G3.
+
+Human at G3 sees the scorecard plus CRITICAL findings only. The rest stays in the file.
+
+Containing (legacy shape, kept for reference — the list above is authoritative):
 
 ### Overall Status
 
@@ -299,10 +317,12 @@ whether remediation is required first.
 
 ## Severity
 
-**BLOCKER** — Spec not met, breaks existing functionality, or introduces a data/security issue.
-**HIGH** — Strongly recommended before close; may block acceptance.
-**MEDIUM** — Meaningful issue or tech debt that should generally be addressed.
-**LOW / INFORMATIONAL** — Minor consistency issue, optional improvement, or tradeoff note.
+Finding-level tags (task-level `Status:` stays `PASS / PASS WITH ISSUES / FAIL`
+so the orchestrator decision tables do not change):
+
+**CRITICAL** — Spec not met, breaks existing functionality, or introduces a data/security issue.
+**WARNING** — Strongly recommended before close; may block acceptance.
+**SUGGESTION** — Meaningful issue or tech debt, minor consistency point, or tradeoff note.
 
 ## Constraints
 
@@ -328,7 +348,7 @@ Identify the conflict and flag it when it materially affects specification compl
 
 ### Implementer Skipped Plan Steps
 
-Flag missing phases; treat skipped `Acceptance Criteria` as HIGH or BLOCKER depending on impact.
+Flag missing phases; treat skipped `Acceptance Criteria` as WARNING or CRITICAL depending on impact.
 
 ### Large Task
 

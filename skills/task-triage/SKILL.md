@@ -185,22 +185,31 @@ Do not make architectural decisions that belong to the planning stage unless nec
 
 ### Interview discipline (Gate C1 input quality)
 
-- Ask in rounds of 2–4 tightly-scoped questions (highest-risk first);
+- Verify against code before asking — never ask the human what the repo can
+  answer. A verifiable fact is never asked. No obvious or inferable questions.
+- Ask in tight rounds of 2–4 scoped questions (highest-risk first);
   no one-at-a-time dribble, no 20-question walls. Resolve dependencies in
-  order (A before dependent B). Verify against code before asking — never
-  ask the human what the repo can answer.
+  order (A before dependent B).
+- Each gate item uses 2 lines: line 1 is the question, line 2 is the
+  proposed approach (the chosen direction replaces line 2 in place).
+  Tags: `[OPEN]` → `[RESOLVED]` or `[DROPPED]`.
 - Maintain a **Clarity Ledger** in `triage.md` (`Recommended Direction` area):
 
 ```
 CONFIRMED
 - <decision> — <answer, verbatim enough to act on>
 
-OPEN / [PROPOSED]
-- <question> — [PROPOSED: <lean>] or [UNRESOLVED]
+[OPEN]
+- <question>
+- <proposed approach; replaced in place on decision>
+
+[RESOLVED] / [DROPPED]
+- <question>
+- <chosen direction>
 ```
 
 - Never hallucinate: an unverified value/name/threshold is an open
-  question, not an assumption. Proposed defaults stay tagged `[PROPOSED]`
+  question, not an assumption. Proposed defaults stay tagged `[OPEN]`
   until the human confirms them at Gate C1.
 
 ---
@@ -239,6 +248,10 @@ Use the following structure:
 ## Recommended Direction
 
 ## Open Questions
+
+## Gate Log
+
+## Clarity Ledger
 ```
 
 Only include sections that are relevant, but preserve the overall structure.
@@ -252,11 +265,14 @@ Only include sections that are relevant, but preserve the overall structure.
 If `triage.md` contains `Required Decisions` or `Open Questions`, stop here and run the
 Gate C1 clarification step (see `task-orchestrator`):
 
-- Present the findings and every `Required Decisions` / `Open Questions` entry to the human.
+- Present the findings and every `Required Decisions` / `Open Questions` entry to the human
+  as 2-line items (`[OPEN]`; line 1 question, line 2 proposed approach).
 - Ask the human to confirm or resolve each.
-- Write the answers verbatim to `docs/task/<task-name>/gate_requirements.md`.
-- Update the `Required Decisions` / `Open Questions` sections in `triage.md` to record the
-  resolutions.
+- Record the answers in `triage.md` itself: resolve the entries in place
+  (tag `[RESOLVED]` / `[DROPPED]`, chosen direction replaces line 2) and append a
+  `## Gate Log` entry. Create no standalone gate file — there is no
+  `gate_requirements.md`.
+- G2 rejections later append new `Gate Log` entries here the same way.
 
 This gate is enforced by the orchestrator but must be honored even when the skill is run
 directly: do not silently resolve human-facing decisions yourself.
@@ -316,12 +332,6 @@ The primary output is:
 docs/task/<task-name>/triage.md
 ```
 
-When `Required Decisions` or `Open Questions` exist, the Gate C1 handoff also produces:
-
-```
-docs/task/<task-name>/gate_requirements.md
-```
-
 It must provide enough factual and technical context for the planning skill to determine:
 
 * what needs to change
@@ -344,7 +354,7 @@ It must not contain detailed implementation steps, subplans, or production code.
 * Do not investigate unrelated code.
 * Do not turn speculative downstream effects into requirements.
 * Do not duplicate the responsibilities of plan evaluation.
-* Do not silently resolve `Required Decisions` or `Open Questions` on the human's behalf; run the Gate C1 handoff instead.
+* Do not silently resolve `Required Decisions` or `Open Questions` on the human's behalf; run the Gate C1 handoff instead (record in `triage.md`, no gate file).
 
 ---
 
