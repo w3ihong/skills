@@ -257,6 +257,10 @@ Must not become an implementation plan.
 ### D1 [REQUIRED] [PROPOSED: <lean>]
 Problem: <what blocks planning>
 Lean: <recommended direction> or [UNRESOLVED]
+
+## Gate Log
+
+- <date> G<n>: <decision / rejection + reason, verbatim enough to act on>
 ```
 
 Only include sections that are relevant, but preserve the overall structure.
@@ -264,6 +268,10 @@ Only include sections that are relevant, but preserve the overall structure.
 `C1 Gate Items` is the single canonical list of what the human must resolve
 at Gate C1. Each item is two lines: `Problem:` then `Lean:` (pre-C1) or
 `Lean: <original> → Decision: <verbatim answer>` (post-C1).
+
+`## Gate Log` (just below the items) is the durable audit: one bullet per
+gate event (G1 resolutions, G2 rejections, G3 outcome pointer). G1 answers
+live in the item lines; the log points at them.
 
 ---
 
@@ -280,6 +288,9 @@ If `triage.md` contains any `C1 Gate Items` not marked `[CONFIRMED]`, STOP.
   (`Lean: <original> → Decision: <verbatim>`), status flipped to
   `[CONFIRMED]`, and the `<!-- C1: ... -->` marker flipped to RESOLVED when
   done.
+- G2 rejections later append new `## Gate Log` entries the same way (what to
+  change + why); the G3 outcome is recorded in the `verification.md` footer
+  + archive note, with a pointer bullet here.
 
 This gate is enforced by the orchestrator but must be honored even when the
 skill is run directly: stop after `triage.md`.
