@@ -24,10 +24,8 @@ It evaluates the plan; it does not implement it.
 ## When to Use
 
 Use when:
-
 * An implementation plan already exists.
 * The plan is about to be handed to an implementation agent.
-* The work involves meaningful features, refactors, architecture, migrations, or cross-cutting changes.
 
 ## When NOT to Use
 
@@ -42,42 +40,7 @@ If the plan is too incomplete to evaluate, identify what is missing rather than 
 
 ## Inputs
 
-### Required
-
-An existing implementation plan containing, where applicable:
-
-* Objective and scope
-* Implementation steps
-* Files/modules affected
-* Architectural decisions
-* Data/API changes
-* Testing strategy
-
-### Repository Context
-
-Inspect, where available:
-
-* the repo's convention file (e.g. `AGENTS.md`) and development guides
-* PRDs and product requirements
-* Development guides
-* Architecture documentation
-* Coding conventions
-* Existing implementations
-* Database/schema conventions
-
-Prefer repository evidence over assumptions.
-
-## Preconditions
-
-Before evaluation:
-
-1. Confirm an implementation plan exists.
-2. Identify the repository and task scope.
-3. Discover applicable instructions and documentation.
-4. Inspect relevant existing implementations and patterns.
-5. Understand the intended outcome and constraints.
-
-Distinguish explicit requirements from inferred conventions.
+Required: existing plan (`implan.md` + `subplan_*.md` / `prd.md`). Repo context: convention file (`AGENTS.md`), arch docs, existing patterns.
 
 ## Workflow
 
@@ -183,11 +146,7 @@ Recommend abstraction when the behavior represents a stable shared responsibilit
 
 Also flag **over-abstraction**. Do not create abstractions merely because something might be reused eventually.
 
-When subplans carry `Reuse:` lines (injected by `reuse-recon`), verify each binding:
-the exemplar exists at the cited `path:line`, the confidence is credible, and any
-plan-correction flag was addressed. If `Reuse:` lines are absent on a task that met
-the orchestrator's recon-need test, flag it HIGH (missing context for implementation),
-not BLOCKED.
+When subplans carry `Reuse:` lines (canonical format in `reuse-recon`), verify each binding exists at cited `path:line` with credible confidence. Missing binding on recon-needed task = HIGH, not BLOCKED.
 
 ### 6. Evaluate Exceptions and Technical Debt
 
@@ -443,18 +402,9 @@ Use four levels:
 
 ## Constraints
 
-* Do not implement code.
-* Do not modify the repository unless explicitly instructed.
-* Do not invent project conventions.
-* Do not require blind adherence to existing patterns.
-* Do not flag differences without explaining their impact.
-* Do not recommend unjustified optimization.
-* Do not introduce speculative requirements.
-* Do not unnecessarily expand feature scope.
-* Do not reject a valid approach merely because another approach is theoretically superior.
-* Do not leave known blockers unresolved.
-* Do not push architectural decisions onto the implementation agent.
-* Do not turn every evaluation into a performance or architecture redesign.
+- Do not implement code
+- Do not leave blockers unresolved
+- Do not push architectural decisions to implementation.
 
 ## Edge Cases
 

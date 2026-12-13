@@ -20,19 +20,7 @@ It does not perform task investigation, plan evaluation, or implementation.
 
 # When to Use
 
-Use after `task-triage` when a task requires implementation planning, including:
-
-- New features
-- Bug fixes
-- Refactors
-- Infrastructure work
-- Database changes
-- API changes
-- UI work
-
-Run this skill before implementation.
-
----
+Use after triage, before implementation. 
 
 # When NOT to Use
 
@@ -43,8 +31,6 @@ Do not use when:
 - No implementation is required.
 - The task is trivial enough to implement directly.
 
-If triage identifies unresolved decisions that prevent planning, resolve them before generating the planning artifacts.
-
 ---
 
 # Inputs
@@ -52,10 +38,8 @@ If triage identifies unresolved decisions that prevent planning, resolve them be
 Required:
 
 ```
-
 docs/task/<task-name>/ramble.md
 docs/task/<task-name>/triage.md
-
 ```
 
 `ramble.md` provides the original task intent.
@@ -65,39 +49,6 @@ docs/task/<task-name>/triage.md
 Use both sources when constructing the plan.
 
 ---
-
-# PM-Provided PRD Fork
-
-If `ramble.md` carries the marker `> Source: PM-provided PRD` (or an equivalent PRD-shaped
-input was provided directly), `ramble.md` is a PM-authored PRD being treated as the raw
-intent source. Handle it as follows:
-
-1. **Validate via triage, do not accept blindly.** The PM PRD may assume outdated
-   conventions or infeasible approaches. Triage reconciles it with repository evidence.
-2. **Normalize, do not re-author.** In the Define Requirements step below, transform the
-   provided PRD into `prd.md` — fill gaps from `triage.md`, mark conflicts, prune
-   solution-bias — instead of authoring requirements from scratch.
-3. **Produce a `PRD Reconciliation`.** Append a section to `prd.md` recording for each
-   significant point whether it was **accepted**, **modified**, or **rejected**, and why.
-   Only for complex tasks that produce a `prd.md`; implan-only tasks skip
-   both the `prd.md` and the reconciliation (triage `C1 Gate Items` + Gate Log is the record).
-
-This keeps the PM's intent authoritative while making the reconciliation with repository
-reality explicit.
-
----
-
-# Preconditions
-
-Before planning:
-
-1. Confirm the task directory exists.
-2. Read `ramble.md`.
-3. Read `triage.md`.
-4. Understand the intended outcome and constraints.
-5. Confirm that implementation-critical decisions identified during triage are resolved.
-
-Do not repeat repository investigation already performed by triage unless information required to construct the plan is genuinely missing.
 
 ---
 
@@ -129,10 +80,6 @@ Determine what the implementation must accomplish.
 
 For multi-domain or product-level work, create `prd.md`.
 
-When the task entered via the PM-Provided PRD fork, **normalize** the supplied PRD into
-`prd.md` rather than authoring from scratch, and record a `## PRD Reconciliation` section
-listing each significant point as accepted / modified / rejected with the reason (grounded
-in triage findings).
 
 The PRD should formalize:
 
@@ -153,6 +100,8 @@ For small, self-contained work where a PRD adds little value, capture the necess
 
 Lane A (trivial: undisputed, <3 files, no migration, no arch decision): `implan.md`
 only, no subplan files. Its Execution phases are the checklist.
+
+Repeat triage/repository if information required to construct the plan is genuinely missing.
 
 ---
 
@@ -419,9 +368,7 @@ Subplans additionally include:
 
 - Use `ramble.md` for user intent and `triage.md` (its `C1 Gate Items` + Gate Log) for established findings.
 - Resolve implementation-critical decisions (Gate C1, recorded in `triage.md` `C1 Gate Items` + Gate Log) before
-  generating planning artifacts; do not restate unanswered decisions.
-- When a PM-provided PRD is the entry point, normalize it into `prd.md` and record a
-  `PRD Reconciliation`; do not silently rewrite or discard PM requirements.
+  generating planning artifacts; Do not restate unanswered decisions.
 - Do not contradict verified triage findings without documenting the reason.
 - Every significant triage finding that affects implementation must be reflected in the appropriate planning artifact.
 - Do not silently introduce requirements, scope, or architectural decisions unsupported by the task or triage.

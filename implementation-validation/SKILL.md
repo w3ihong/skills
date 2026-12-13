@@ -32,7 +32,6 @@ Use when:
 
 - Implementation of a task has been completed (all `implan.md` phases executed).
 - A task is about to be closed, marked done, or handed to a human for the C3 review.
-- The work involves meaningful features, refactors, migrations, or cross-cutting changes.
 
 Use even when the implementer reported success — do not trust the self-check.
 
@@ -49,32 +48,11 @@ Do not use when:
 
 ## Inputs
 
-### Required
-
-- `docs/task/<task-name>/implan.md` — the implementation specification
-- `docs/task/<task-name>/prd.md` (when present) or the requirements embedded in `implan.md`
-- `docs/task/<task-name>/triage.md` and `ramble.md` for context and intent
-- `docs/task/<task-name>/eval.md` for the plan-evaluation status and known deviations
+Required: 
+- Task artifacts:`implan.md` (+ `prd.md` when present), `triage.md` + `ramble.md` context, `eval.md` status. 
+- Repo context via `CLAUDE.md`, `AGENTS.md`.
 - The current state of the repository: the actual diff/files changed by implementation
-
-### Repository Context
-
-- The repo's convention docs (see `PROJECT-ADAPTER.md`: convention file,
-  style guide, architecture notes)
-- Coding conventions and design tokens named in the project adapter
-- Existing implementations and patterns for reuse comparison
-- Lint/test/build/typecheck setup named in the project adapter
-
-Prefer repository evidence over assumptions.
-
-## Preconditions
-
-1. Confirm implementation happened and the task state reflects "implemented".
-2. Identify the repo(s) affected and the final diff introduced by the task.
-3. Discover applicable instructions and documentation.
-4. Understand the intended outcome from `prd.md`/`implan.md`.
-
-Distinguish explicit requirements and acceptance criteria from inferred conventions.
+- Task implementation is complete as per `implan.md`
 
 ## Workflow
 

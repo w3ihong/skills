@@ -15,13 +15,7 @@ It should not redesign the feature or significantly change scope.
 
 # When to use
 
-Use this skill whenever:
-
-docs/task/<task-name>/implan.md
-
-already exists.
-
-If it does not exist, use the Task Planning skill first.
+Use when `docs/task/<task-name>/implan.md` exists. Else run Task Planning skill first.
 
 ---
 
@@ -29,30 +23,16 @@ If it does not exist, use the Task Planning skill first.
 
 ## 1. Locate the task
 
-Locate:
-
-docs/task/<task-name>/
+Locate `docs/task/<task-name>/`.
 
 ---
 
 ## 2. Review the plan and supporting material
 
-Read the following before executing:
-
-- docs/task/<task-name>/implan.md — the implementation specification
-- supporting files in the same directory (diagrams, wireframes, references)
-- the repo's convention docs (see `PROJECT-ADAPTER.md`) — for project conventions
-
-Check executability and prerequisites only:
-
-- are steps clear and actionable as written?
-- are there blockers, missing files, or unmet dependencies?
-- are all prerequisites met? (completed work, existing dependencies,
-  present files, applied migrations)
-
-Full plan-quality review (requirements coverage, conventions, architecture, performance,
-technical debt) is the responsibility of `plan-evaluation`, which runs before implementation
-and persists `eval.md`. Do not redo it here.
+- Read `implan.md` + supporting files + convention docs (`PROJECT-ADAPTER.md`). 
+- Check executability/prerequisites only (clear steps, blockers, deps, migrations).
+- Plan-quality review is `plan-evaluation` (`eval.md`) — do not redo.
+- Follow the repo's established conventions or as stated in AGENTS.md/CLAUDE.md 
 
 ---
 
@@ -137,10 +117,7 @@ Run the literal verification for the work performed:
 - formatting is correct
 - no obvious regressions were introduced
 
-This is the implementer's self-check. The **independent** audit — spec compliance against
-`prd.md`/`implan.md`, repository conventions, side effects, and technical debt — is the
-responsibility of the `implementation-validation` skill, which runs after implementation and
-writes `docs/task/<task-name>/verification.md`. Do not substitute this self-check for it.
+This is the implementer's self-check. The **independent** audit — spec compliance against `prd.md`/`implan.md`.
 
 ---
 
@@ -161,6 +138,4 @@ Do not rewrite implan.md except to check its boxes as work completes, unless req
 
 ## 9. Hand off to validation
 
-When implementation and this self-check are complete, hand off to the
-`implementation-validation` skill so it can independently audit the result and produce
-`docs/task/<task-name>/verification.md` before the task is closed.
+Hand off to `implementation-validation` for independent audit (`verification.md`).

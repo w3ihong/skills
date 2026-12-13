@@ -24,38 +24,17 @@ This skill does not produce an implementation plan or write production code.
 
 # When to Use
 
-Use when a new implementation task requires investigation before planning, including:
-
-- Bug reports
-- Feature requests
-- Refactors
-- API or database changes
-- Infrastructure changes
-- Cross-cutting changes
-- Tasks where the proposed solution may not address the underlying problem
-
-For trivial, fully understood changes, triage may be skipped.
+Use for bug / feature / refactor / API / DB / infra / cross-cutting investigation before planning. Skip for trivial, fully understood changes.
 
 ---
 
 # Inputs
 
-Required:
+Required: `docs/task/<task-name>/ramble.md`.
 
-- `docs/task/<task-name>/ramble.md`
+or 
 
-Repository context should be inspected as needed to understand the task.
-
----
-
-# Preconditions
-
-1. Locate the task directory.
-2. Read `ramble.md`.
-3. Identify the requested outcome, reported symptoms, constraints, and proposed solutions.
-4. Distinguish user-reported facts from assumptions or proposed solutions.
-
-Do not treat the proposed solution in `ramble.md` as necessarily correct.
+User stated goal if called directly
 
 ---
 
@@ -299,22 +278,18 @@ skill is run directly: stop after `triage.md`.
 
 # Decision Rules
 
+### Principles
+
+- Repository evidence over assumption. Distinguish inference from established facts (`file:line`, table/query, observed output).
+- Do not treat `ramble.md` intent or proposed solution as verified truth.
+- Do not invent conventions, requirements, or behavior. Mark gaps as UNCERTAINTY.
+- Do not silently redesign or expand scope. Document deviations as debt.
+- Scope discipline: only the task + credible downstream effects. No unrelated audits.
+
+
 ### Do Not Blindly Accept the Ramble
 
-Treat `ramble.md` as the user's description of the task, not as verified technical truth.
-
-Challenge incorrect assumptions when repository evidence contradicts them.
-
-### Evidence Over Assumption
-
-Base findings on:
-
-1. Repository evidence
-2. Explicit task requirements
-3. Observable behaviour
-4. Reasonable technical inference
-
-Clearly distinguish inference from established facts.
+Treat `ramble.md` as description, not verified truth. Challenge when repo evidence contradicts.
 
 ### Root Cause Before Solution
 
@@ -336,9 +311,7 @@ Do not perform broad architectural analysis that belongs to plan evaluation.
 
 ### Uncertainty Must Be Explicit
 
-If the cause or impact cannot be established, say so.
-
-Do not invent certainty to complete the triage.
+If cause/impact unknown, say so. Do not invent certainty to complete the triage. Record uncertainties under `C1 Gate Items` with `Lean: [UNRESOLVED]`.
 
 ---
 
@@ -367,15 +340,7 @@ by the orchestrator.
 
 # Constraints
 
-* Do not write production code.
-* Do not create implementation plans.
-* Do not create `prd.md`, `implan.md`, `subplan_*.md`, or `gate_*.md`.
-* Do not silently redesign the system.
-* Do not treat the user's proposed solution as authoritative.
-* Do not invent repository conventions or requirements.
-* Do not investigate unrelated code.
-* Do not turn speculative downstream effects into requirements.
-* Do not duplicate the responsibilities of plan evaluation.
+* Do not write production code or implementation plans. Do not create `prd.md`, `implan.md`, `subplan_*.md`, or gate files.
 * Do not silently resolve `C1 Gate Items` on the human's behalf; stop after `triage.md` and leave them for Gate C1.
 
 ---

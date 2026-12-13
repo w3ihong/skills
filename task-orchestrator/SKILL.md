@@ -1,6 +1,6 @@
 ---
 name: task-orchestrator
-description: Drives a task through the workflow loop ramble → triage → gate C1 → planning → plan-evaluation (eval.md) → gate C2 → implementation → implementation-validation (verification.md) → gate C3 → close. Determines task state from the task folder's artifacts, dispatches to the right stage skill, and pauses to ask the human only at gates C1, C2, and C3. Use when starting or resuming a task ("start a task", "new task", "orchestrate", PM-provided PRD).
+description: Drives a task through the core workflow loop from a ramble to implementation. Determines task state from the task folder's artifacts, dispatches to the right stage skill. Use when starting or resuming a task ("start a task", "new task", "orchestrate").
 ---
 
 # Task Orchestrator
@@ -13,7 +13,7 @@ task is in the loop from its artifacts, invokes the correct stage skill, and enf
 gates.
 
 ```
-docs/task/<task-name>/          ← all task artifacts (ramble, triage + Gate Log,
+docs/task/<task-name>/          ← all task artifacts (ramble, triage,
                                    prd/implan, subplan_*, eval, verification)
 ```
 
@@ -60,7 +60,6 @@ Use when:
 
 Do not use when:
 
-- The stage is already known and a specific skill should run directly (run the stage skill).
 - The task is trivial and only ramble → implementation is warranted without gates.
 - Investigating or planning a single stage in isolation.
 
@@ -132,12 +131,8 @@ Evaluate at INIT, revisit at C1 from triage evidence. Recon runs when **any** ho
 - the task adds DB tables, endpoints, RLS policies, or views;
 - frontend work touches surfaces not read this session.
 
-Otherwise recon is skipped (Lane A path). Running recon is the orchestrator's job:
-when the test says needed, dispatch `reuse-recon` inline between PLANNING and
-PLAN-EVALUATION. Each plan task gets a `Reuse:` line; write standalone
-`reuse_recon.md` only on divergence (exemplars disagree), correction (plan
-pointed at the wrong exemplar), or genuinely new code. There is no
-"blocked for missing recon" status; need means run. When skipped, record one line
+Otherwise recon is skipped (Lane A path). When needed, dispatch `reuse-recon` inline between PLANNING and
+PLAN-EVALUATION (format canonical in `reuse-recon`). When skipped, record one line
 in the `ramble.md` header (`Recon: skipped - <reason>`) so the skip is auditable.
 
 ## 4. Decision Tables
@@ -226,6 +221,14 @@ line 2 is `Lean:` (the human's decision replaces line 2 in place:
   (`triage.md` item lines + `Gate Log`, `implan.md` footer, or `verification.md`
   footer), then proceed only on the recorded outcome.
 
+## Principles
+
+- Repository evidence over assumption. Distinguish inference from established facts (`file:line`, table/query, observed output).
+- Do not treat `ramble.md` intent or proposed solution as verified truth.
+- Do not invent conventions, requirements, or behavior. Mark gaps as UNCERTAINTY.
+- Do not silently redesign or expand scope. Document deviations as debt.
+- Scope discipline: only the task + credible downstream effects. No unrelated audits.
+
 ## Outputs
 
 - The task proceeds through its stages; `C1 Gate Items` lines plus the
@@ -236,7 +239,7 @@ line 2 is `Lean:` (the human's decision replaces line 2 in place:
 - Cross-cutting decisions live in `implan.md`
   `## Decisions` / `## Risks → Mitigations` / `## Migration + Rollback`
   plus the owning subplan (or the implan section when implan-only).
-- Lane B writes per-task `Reuse:` blocks; `reuse_recon.md` only on divergence /
+- Lane B writes per-task `Reuse:` lines per `reuse-recon` (canonical format there); `reuse_recon.md` only on divergence /
   correction / new code. Frontend work writes a token-recon report section inside it.
 - External findings (provider docs, vendor constraints) persist via the
   `research-log` skill to `docs/task/<task-name>/research/` + `INDEX.md`
@@ -281,9 +284,9 @@ stop and ask the human how to proceed.
 
 If a stage skill reports inability to complete (blocked triage, BLOCKED eval, broken plan):
 
-1. Identify the reason from the stage output.
+1. Identify exactly what is missing and why it blocks a decision. Do not fabricate.
 2. Follow the appropriate decision table to rewind or patch.
-3. Ask the human when a decision is required to proceed.
+3. Ask the human when a decision is required to proceed. Record limitation and continue only if safe; otherwise use conservative status (BLOCKED / FAIL, never PASS on missing evidence).
 
 If the task folder is missing or unreadable, identify what is missing and ask for the task
 name or correct path before proceeding.
