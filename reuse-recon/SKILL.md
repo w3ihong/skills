@@ -66,9 +66,8 @@ by task:
 ### Phase 2 — Signature-driven discovery
 
 Search by structural signature anchored to Phase 0, never by name alone.
-Starter catalog — a worked example for a Python/FastAPI + Postgres +
-Tailwind-style stack. Derive your own rows from your Phase 0 anchors; the
-rule ("signature, not keyword") holds on any stack:
+Starter catalog (example — derive your own rows from your Phase 0 anchors; the
+rule ("signature, not keyword") holds on any stack):
 
 | Capability | Example signature (adapt to your stack) |
 |---|---|

@@ -9,7 +9,7 @@ description: Scans for existing design tokens, reusable components, and breakpoi
 
 Prevent frontend drift: hardcoded hex next to tokens, duplicate components,
 breakpoints that silently no-op, sibling cards with mismatched shapes.
-Answer six questions **before writing JSX** so implementation is
+Answer six questions **before writing markup** so implementation is
 deterministic.
 
 ## Why it is added (justification)
@@ -35,30 +35,26 @@ codebases with no design system.
 Delegate to an Explore agent for codebases over ~500 files; demand exact
 names and import paths, not descriptions.
 
-1. **Color tokens?** Read the theme definition — e.g. `tailwind.config.*`,
-   `globals.css`, `tokens.*`, CSS variables, or your framework's equivalent
-   (examples: `bg-brand/10`-style opacity modifiers). List actual names
+1. **Color tokens?** Read the theme definition — theme config, global stylesheet, tokens module, CSS variables, or your framework's equivalent. List actual names
    (semantic, surface). Found palette = only palette. No hex.
-2. **Typography tokens?** (`text-body`, `text-caption`, … — size +
-   line-height + weight together.) Using raw `text-[15px]` when a token
+2. **Typography tokens?** (body / caption size + line-height + weight together.) Using a raw inline size when a token
    exists is drift.
 3. **Reusable components?** Search by structure, not just name
-   (ref-forwarding, primitive re-exports, `ui/` or component dir — e.g.
-   Radix wrappers). Someone's `Modal.tsx` is
-   the `Dialog` sought. Extend a wrapper in one small edit rather than
+   (ref-forwarding, primitive re-exports, shared UI directory). Someone's wrapper
+   is the primitive sought. Extend a wrapper in one small edit rather than
    reaching past it into the primitive.
 4. **Breakpoints?** Exact config names + pixel values. Unknown prefixes
-   silently no-op in most utility-CSS setups — verify before use.
+   silently no-op in most setups — verify before use.
 5. **Sibling patterns?** Read ≥3 nearest surfaces. Match card shell
    (rounding/shadow/padding) — a new card with different rounding next to
    existing ones reads as a bug.
 6. **Smells NOT to copy?** Inline linter-disables, `any`-casts in error
-   handling, hardcoded hex, dead commented JSX, string-joined class names
+   handling, hardcoded values, dead commented markup, string-joined class names
    where a class-composition helper exists, unshaped rest-spread props.
    List up front;
    "this file does X, I won't perpetuate it" is valid.
 
-Record this repo's concrete answers in `AGENTS.md` (token files,
+Record this repo's concrete answers in the repo convention file (e.g. `AGENTS.md`) (token files,
 component conventions, data-client rules) so implementation and validation
 enforce the same rules this recon discovers.
 
@@ -77,7 +73,7 @@ Sibling pattern:     <shell + padding>
 Smells to avoid:     <list>
 ```
 
-Then write the JSX: every color a token, every component reused or matching
+Then write the markup: every color a token, every component reused or matching
 an existing pattern, every breakpoint prefix from the config.
 
 Persist the report only when findings are non-trivial (missing wrapper, unknown
@@ -86,7 +82,7 @@ summary in the frontend subplan's `Reuse:` block. Budget: about 400 words max.
 
 ## Anti-patterns
 
-- JSX first, scan after (bakes in hardcoded values).
+- Markup first, scan after (bakes in hardcoded values).
 - Guessing token names (unknown classes/tokens fail silently in most setups).
 - Semantic-only component search (misses structural equivalents).
 - Copying a file's smells wholesale; skipping the sibling check.

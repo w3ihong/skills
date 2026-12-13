@@ -45,12 +45,7 @@ Read the subplan's `Reuse:` lines (and the `reuse_recon.md` frontend section whe
 exists) before scanning: they already name the exemplar components, tokens, and
 breakpoints to mirror. Only scan for what recon did not cover.
 
-When scanning, inspect (paths relative to `APP/resource-share-next/`):
-
-```text
-components/
-components/ui/
-```
+When scanning, inspect the repo's component directories (resolve exact paths via the repo convention file, e.g. `AGENTS.md`):
 
 Look for existing components that satisfy or partially satisfy the requirement.
 
@@ -64,11 +59,7 @@ If extending the component is not beneficial, create a new reusable component in
 
 ## 3. Review the design system
 
-Before implementing new UI, review:
-
-```text
-docs/design/design-system.html
-```
+Before implementing new UI, review the design system doc resolved via the repo convention file (if present).
 
 Match the established visual language, including layout, spacing, typography, component composition, interaction patterns, and responsive behavior.
 
@@ -76,11 +67,7 @@ Match the established visual language, including layout, spacing, typography, co
 
 ## 4. Use the project's design tokens
 
-
-```text
-app/globals.css
-tailwind.config.ts
-```
+Use the design tokens defined in the theme config / global stylesheet / tokens module (resolve exact files via the repo convention file, e.g. `AGENTS.md`).
 
 Always prefer existing tokens for colors, typography, spacing, borders, border radius, shadows, transitions, and other shared styling values.
 
@@ -92,7 +79,7 @@ Only introduce a new design token when an appropriate one does not already exist
 
 When a new component is required:
 
-* create it under `components/` inside `APP/resource-share-next/` (primitives in `components/ui/`)
+* create it under the repo's component directory (primitives in the shared UI subdirectory, paths via convention file)
 * keep it focused on a single responsibility
 * expose configuration through props (`variant`, `size`, `className`, etc.) instead of creating multiple similar components
 * keep business logic outside reusable UI components whenever practical
@@ -141,5 +128,5 @@ Choose the implementation approach in the following order:
 
 # References
 
-* Existing design systems if any 
-* `AGENTS.md`
+* Existing design system doc if any (resolve via convention file)
+* Repo convention file (e.g. `AGENTS.md`)

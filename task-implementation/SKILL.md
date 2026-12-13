@@ -29,10 +29,10 @@ Locate `docs/task/<task-name>/`.
 
 ## 2. Review the plan and supporting material
 
-- Read `implan.md` + supporting files + convention docs (`AGENTS.md`, etc). 
+- Read `implan.md` + supporting files + repo convention file (e.g. `AGENTS.md`).
 - Check executability/prerequisites only (clear steps, blockers, deps, migrations).
 - Plan-quality review is `plan-evaluation` (`eval.md`) — do not redo.
-- Follow the repo's established conventions or as stated in AGENTS.md/CLAUDE.md 
+- Follow the repo's established conventions as stated in the convention file.
 
 ---
 
@@ -94,7 +94,7 @@ Detect the task type from `implan.md` and satisfy its oracle:
 |------|--------------------|
 | New feature | each new behaviour has a test that fails if the code is removed |
 | Production bug | a reproduction test fails before the fix and passes after; revert → red again |
-| Small frontend change | static checks pass (typecheck + lint per `APP/AGENTS.md`); before/after screenshot ready for human check |
+| Small frontend change | static checks pass (typecheck + lint per repo convention file); before/after screenshot ready for human check |
 | Same change across many files | existing tests stay green; for auth/org-scoping sweeps, a contract test proves org-A cannot read org-B at every swept endpoint |
 | Test backfill | coverage goes up; each new test fails if the covered code is mutated |
 
