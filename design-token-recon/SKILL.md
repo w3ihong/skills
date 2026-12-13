@@ -58,7 +58,7 @@ names and import paths, not descriptions.
    List up front;
    "this file does X, I won't perpetuate it" is valid.
 
-Record this repo's concrete answers in the project adapter (token files,
+Record this repo's concrete answers in `AGENTS.md` (token files,
 component conventions, data-client rules) so implementation and validation
 enforce the same rules this recon discovers.
 

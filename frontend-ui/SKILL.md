@@ -76,11 +76,10 @@ Match the established visual language, including layout, spacing, typography, co
 
 ## 4. Use the project's design tokens
 
-Use the design tokens defined in (resolve exact files via `PROJECT-ADAPTER.md`):
 
 ```text
-APP/resource-share-next/app/globals.css
-APP/resource-share-next/tailwind.config.ts
+app/globals.css
+tailwind.config.ts
 ```
 
 Always prefer existing tokens for colors, typography, spacing, borders, border radius, shadows, transitions, and other shared styling values.
@@ -142,7 +141,5 @@ Choose the implementation approach in the following order:
 
 # References
 
-* `docs/design/design-system.html`
-* Token files, component dirs, and verify commands: `PROJECT-ADAPTER.md` (source of truth for exact paths)
+* Existing design systems if any 
 * `AGENTS.md`
-* `APP/AGENTS.md`

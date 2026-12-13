@@ -75,7 +75,7 @@ Flag:
 ### 2. Validate Repository Conventions
 
 Audit the produced code against repo conventions (concrete rules come from
-the project adapter — discover them there first, never assume):
+`AGENTS.md` — discover them there first, never assume):
 
 - Naming (file / class / function / constant conventions per repo)
 - Layer separation (e.g. API → service → data-access; do not mix) and the
@@ -90,7 +90,7 @@ the project adapter — discover them there first, never assume):
 - Error handling, logging, and type annotations
 
 Use the repo's authoritative convention sources first (convention file,
-style guide — see `PROJECT-ADAPTER.md`).
+style guide — see `AGENTS.md`).
 
 Code-smell heuristics (flag with `file:line` + before/after sketch):
 over-abstraction (single-implementation abstraction → plain function), deep
@@ -157,7 +157,7 @@ it becomes tech debt that must be logged.
 ### 5. Re-run Pipeline Checks Independently
 
 Do not trust the implementer's report. Re-run the relevant verification for the repo,
-using the exact commands named in the project adapter (never invent them):
+using the exact commands named in `AGENTS.md` (never invent them):
 
 - Backend: test suite (targeted or full) + linter on changed files
 - Frontend: lint + typecheck + build (changed files or full)
