@@ -141,6 +141,12 @@ Run a **hidden-task pass** over every obvious change before finalizing subplans:
 - hardcoded value now varying → parametrize; rename/tests/fixtures/docs included
 - Tag every step `[obvious]`/`[hidden]`; zero `[hidden]` = checklist not run. Example: new status `refunded` → match in `charge.py:42` + serializer + FE badge.
 
+Run a **PRD coverage check** once requirements are drafted: list the affected
+areas the plan introduces and compare them by capability/component identity
+against the areas `triage.md` audited. Match → proceed. Mismatch → rewind to
+TRIAGE for a scoped re-pass over the delta only (update `triage.md`), then
+re-plan. Compare affected areas only; constraints/risks ride with their area.
+
 Do not add detailed implementation decisions that are unnecessary for planning.
 
 ---
@@ -167,7 +173,7 @@ It should formalize the requirements established from `ramble.md` and `triage.md
 
 It must not contain detailed implementation steps.
 
-Structure:
+Structure (where applicable):
 
 ```markdown
 # Project
@@ -212,7 +218,7 @@ model introduced. Detail lives in subplans. Keep it to 1–2 pages (soft
 cap); large data models are summarized with a link to the owning subplan
 section.
 
-Structure:
+Structure (where applicable):
 
 ```markdown
 # Implementation Plan
@@ -332,6 +338,7 @@ it de-risks the design. Reuse lines: every step carries one
   generating planning artifacts; Do not restate unanswered decisions.
 - Do not contradict verified triage findings without documenting the reason.
 - Every significant triage finding that affects implementation must be reflected in the appropriate planning artifact.
+- After drafting requirements, run the PRD coverage check (§4): plan areas vs triage-audited areas; on delta, scoped re-triage then re-plan.
 - Do not silently introduce requirements, scope, or architectural decisions unsupported by the task or triage.
 - Resolve implementation-critical decisions before finalizing the plan.
 - Prefer the smallest decomposition that provides clear ownership and execution boundaries.

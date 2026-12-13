@@ -139,6 +139,10 @@ After `IMPLEMENTATION-VALIDATION` reads `verification.md`:
 | `PASS WITH ISSUES`     | Fix the recommended items now (re-implement) or log them as accepted tech debt; then proceed to GATE C3. |
 | `PASS`                 | Proceed to GATE C3.                                                  |
 
+Planning coverage rewind: if planning's coverage check finds plan areas
+`triage.md` never audited → rewind to TRIAGE (scoped re-pass over the delta,
+update `triage.md`), then re-plan.
+
 When lowest effort suffices and the status is ambiguous, ask the human.
 
 ## 5. Gate Mechanics
