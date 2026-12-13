@@ -233,9 +233,15 @@ Status: PASS
   problem, why it matters, evidence (`file:line`, command output), remediation.
 - **Side effects** and **tech debt** sections (or "none").
 - **Verification evidence:** commands run + results.
+- **Go-live:** ordered checklist of what the human must still run, set, or
+  provision to ship (migrations, env vars, infra, manual steps), split into
+  done-at-validation vs must-do-now. Derive from `implan.md`
+  `## Migration + Rollback` + the diff scan (migrations, env, config,
+  infra); `None` when empty.
 - **Recommendation:** fix now / accept as debt / rewind to planning / proceed to G3.
 
-Human at G3 sees the scorecard plus CRITICAL findings only. The rest stays in the file.
+Human at G3 sees the scorecard plus CRITICAL findings plus the Go-live list.
+The rest stays in the file.
 
 ## Severity
 

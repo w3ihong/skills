@@ -188,8 +188,9 @@ line 2 is `Lean:` (the human's decision replaces line 2 in place:
 ### GATE C3 — Review verification report (before close)
 
 1. Present `verification.md` scorecard (Completeness / Correctness / Coherence),
-   CRITICAL findings only, plus verification evidence (commands + output).
-   WARNING / SUGGESTION findings stay in the file, not the gate.
+   CRITICAL findings only, the Go-live list, plus verification evidence
+   (commands + output). WARNING / SUGGESTION findings stay in the file, not
+   the gate.
 2. Lane C only: present the recovery preview (idempotent script + `--dry-run`
    counts + reversible boundary) and require explicit human approval before
    anything touches prod. Never auto-run recovery.
