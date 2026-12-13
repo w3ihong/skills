@@ -20,11 +20,11 @@ docs/task/<task-name>/          ← all task artifacts (ramble, triage,
 The loop is:
 
 ```
-Inbox (user intent or PM-provided PRD)
+Inbox (user intent)
   → INIT (scaffold task folder + ramble.md)
   → TRIAGE (skill: task-triage)            → triage.md
   → GATE C1 (clarify requirements; record in triage.md)
-  → PLANNING (skill: task-planning)         → prd.md (+PRD Reconciliation, complex tasks) + implan.md + subplan_*
+  → PLANNING (skill: task-planning)         → prd.md (complex tasks only) + implan.md + subplan_*
                                              (simple tasks: implan.md only)
   → PLAN-EVALUATION (skill: plan-evaluation) → eval.md  (PASS | PASS WITH CHANGES | BLOCKED)
   → GATE C2 (review implan; stamp implan + Gate Log, no gate file)
@@ -54,7 +54,6 @@ Use when:
 - Starting a new task ("start a task", "new task", "kick off", "orchestrate").
 - Resuming an existing task and needing to know which stage is next.
 - Task state is ambiguous and must be derived from artifacts.
-- A PM has supplied a PRD to feed into the workflow.
 
 ## When NOT to Use
 
@@ -67,7 +66,7 @@ Do not use when:
 
 - A task name (folder under `docs/task/`).
 - The current contents of `docs/task/<task-name>/`.
-- The user's input (raw intent or a PM-provided PRD) on init.
+- The user's input (raw intent) on init.
 
 ## Workflow
 
@@ -106,34 +105,21 @@ missing or contradictory), ask the human rather than guessing.
 | GATE C3                 | Run the C3 gate (see Gate Mechanics; record in verification.md)    |
 | CLOSE                   | Finalize: update docs if needed, move task to completed state      |
 
-## 3. Init
+## 3. Init — scaffold the task and pick a lane
 
-- Create `docs/task/<task-name>/`.
-- If the user provided raw intent: write `ramble.md` from their words. Do not clean it up. Do not restructure. Raw inbox stays raw.
-- If the user provided a **PM-provided PRD**: paste it as-is into `ramble.md` and add a marker line
-  `> Source: PM-provided PRD`. Triage will validate it; planning will normalize it.
-- Detect the **lane** at INIT (ask if ambiguous) and record it in `ramble.md` header:
+Create `docs/task/<task-name>/` and write `ramble.md` from the user's words verbatim — never clean it up. Raw inbox stays raw.
 
-| Lane | When | Path |
-|------|------|------|
-| A — trivial fast-track | undisputed, <3 files, no migration/arch decision | ramble (raw) → triage (light) → C1 (light) → `implan.md` only → eval runs (no eval gate) → G2 light → implement → self-check → C3 (light) |
-| B — standard | default; anything else | full loop (`implan.md` or prd/implan/subplans) + `reuse-recon` inline between PLANNING and PLAN-EVALUATION; frontend work also runs `design-token-recon` before implementation; implementation consults `frontend-ui` for UI tasks |
-| C — prod-bug | live/prod defect or data loss | triage (reproduce-first) → C1 → planning → eval → C2 → implement (red→green) → `implementation-validation` prod-bug branch → C3 with recovery preview gate |
+Pick a lane (ask if ambiguous; revisit at C1 if triage evidence contradicts it):
 
-Lane choice is revisited at C1 if triage evidence contradicts it.
+- **A — trivial fast-track** (<3 files, undisputed, no migration/arch decision): light triage + light gates, `implan.md` only, then implement + self-check.
+- **B — standard (default):** full loop with `reuse-recon` inline; frontend adds reuse-recon Phase 2b and `frontend-ui`.
+- **C — prod-bug** (live defect/data loss): reproduce-first triage, red→green fix, validation prod branch, C3 recovery preview.
 
-## 3b. Recon-need test (per task, not per history)
+No code change → close with a note. Record lane (+ `Recon: skipped - <reason>`) in the `ramble.md` header. Mid-loop resume: re-derive state from artifacts; conflicts → ask.
 
-Evaluate at INIT, revisit at C1 from triage evidence. Recon runs when **any** holds:
+## 3b. Recon-need test
 
-- the plan touches code not read this session;
-- 2+ candidate exemplars exist for a capability (divergence must be recorded);
-- the task adds DB tables, endpoints, RLS policies, or views;
-- frontend work touches surfaces not read this session.
-
-Otherwise recon is skipped (Lane A path). When needed, dispatch `reuse-recon` inline between PLANNING and
-PLAN-EVALUATION (format canonical in `reuse-recon`). When skipped, record one line
-in the `ramble.md` header (`Recon: skipped - <reason>`) so the skip is auditable.
+Recon runs when any holds: touches unread code; 2+ exemplars diverge; adds tables/endpoints/RLS/views; frontend touches unread surfaces. Else skip with header line. Needed → dispatch `reuse-recon` between PLANNING and PLAN-EVALUATION.
 
 ## 4. Decision Tables
 
@@ -240,7 +226,7 @@ line 2 is `Lean:` (the human's decision replaces line 2 in place:
   `## Decisions` / `## Risks → Mitigations` / `## Migration + Rollback`
   plus the owning subplan (or the implan section when implan-only).
 - Lane B writes per-task `Reuse:` lines per `reuse-recon` (canonical format there); `reuse_recon.md` only on divergence /
-  correction / new code. Frontend work writes a token-recon report section inside it.
+  correction / new code. Frontend token answers live in its Phase 2b section.
 - External findings (provider docs, vendor constraints) persist via the
   `research-log` skill to `docs/task/<task-name>/research/` + `INDEX.md`
   instead of living only in chat.
@@ -253,32 +239,6 @@ line 2 is `Lean:` (the human's decision replaces line 2 in place:
 - Do not skip gates. (Lane A skips design — there is none — and the eval gate only; G1/G2-light/G3 stay.)
 - Do not write production code as part of orchestration.
 
-## Edge Cases
-
-### PM-Provided PRD
-
-Init copies the PRD as `ramble.md` with the PM-provided marker; TRIAGE validates it against
-the repo; PLANNING normalizes it into `prd.md` and records a `PRD Reconciliation`.
-
-### Trivial Task
-
-If triage or the human determines the task is trivial (undisputed, no repo investigation
-needed), skip heavy gates: produce `implan.md` directly and validate minimally.
-
-### No Code Change Required
-
-If triage concludes no implementation is needed, close the task with a note instead of
-forcing PLANNING/IMPLEMENTATION. Record this in the task folder.
-
-### Mid-Loop Resume
-
-Re-derive state from artifacts on every orchestration invocation; never assume prior state.
-
-### Conflicting Artifacts
-
-If the artifacts contradict each other (e.g., `eval.md` PASS but no G2 stamp recorded
-in `triage.md` Gate Log),
-stop and ask the human how to proceed.
 
 ## Failure Handling
 

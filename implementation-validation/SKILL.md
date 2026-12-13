@@ -5,6 +5,8 @@ description: Validates completed implementation work after task-implementation. 
 
 # Implementation Validation
 
+Post-hoc mirror of `plan-evaluation`: same checks, but against the diff + re-run tests (never trust the implementer self-check). Where eval asks "does the plan say the right thing", here ask "does the diff do it + prove it".
+
 ## Purpose
 
 Independently validate completed implementation work before a task is accepted,
@@ -92,14 +94,7 @@ the repo convention file, e.g. `AGENTS.md` — discover them there first, never 
 Use the repo's authoritative convention sources first (convention file,
 style guide — see repo convention file, e.g. `AGENTS.md`).
 
-Code-smell heuristics (flag with `file:line` + before/after sketch):
-over-abstraction (single-implementation abstraction → plain function), deep
-inheritance (>2 levels → composition/injection), large functions (>50 lines /
->3 nesting / ≥5 params → extract verb-phrase helpers + thin orchestrator),
-tight coupling (in-method instantiation, deep chains, circular imports →
-constructor injection at composition root + fakes for tests), missing
-`__all__` / leaky exports, Manager/God functions, hidden dependencies.
-Allow pragmatic exceptions; prefer 3 high-impact findings over nit walls.
+Code-smell heuristics (flag with `file:line` + before/after sketch): over-abstraction, deep inheritance, oversized functions, tight coupling, leaky exports, Manager/God functions, hidden dependencies — thresholds per repo convention file. Example: single-implementation abstraction → plain function. Allow pragmatic exceptions; prefer 3 high-impact findings over nit walls.
 
 Do not flag a difference merely because it differs. Flag it when it violates an explicit
 rule, creates unnecessary inconsistency, or bypasses an established abstraction without
@@ -138,21 +133,7 @@ it becomes tech debt that must be logged.
 
 ### 4b. Production-bug branch (when Lane C / prod defect)
 
-- Name the silent path: `except: return None/[]/pass`, log-without-trace,
-  falsy-means-failed, wrong health check, silent flag bypass, retry hiding
-  failure, unshipped client errors, succeeding deploy with failed start.
-  The swallowing line is often more important than the trigger.
-- Size blast radius from the source of truth (DB/rows, not logs); separate
-  broken vs dormant; confirm internal vs customer with the human; onset =
-  first row stopped, not detection time.
-- Recovery rules: fix is smallest backwards-compatible diff; recovery script
-  must be idempotent (upsert / `WHERE NOT EXISTS` / conditional writes —
-  e.g. Postgres `ON CONFLICT DO NOTHING`; `--dry-run` + preview counts,
-  checkpoints, reversible boundary). Draft it,
-  never run it on prod — escalate to the human. Doing nothing can be valid;
-  log the decision.
-- Maker != checker: you did not write the fix; re-verify red→green→red-on-revert
-  yourself.
+See Lane C in `task-orchestrator`: smallest backwards-compatible fix, idempotent recovery script with `--dry-run` + preview counts (never run on prod), maker != checker red→green→red-on-revert.
 
 ### 5. Re-run Pipeline Checks Independently
 
@@ -255,43 +236,6 @@ Status: PASS
 - **Recommendation:** fix now / accept as debt / rewind to planning / proceed to G3.
 
 Human at G3 sees the scorecard plus CRITICAL findings only. The rest stays in the file.
-
-Containing (legacy shape, kept for reference — the list above is authoritative):
-
-### Overall Status
-
-A machine-readable line: `Status: PASS` / `Status: PASS WITH ISSUES` / `Status: FAIL`
-
-### Findings
-
-A prioritized list of actionable issues with severity and evidence.
-
-### Convention / Spec Deviations
-
-For noteworthy deviations:
-
-- Existing rule or requirement
-- Actual implementation
-- Reason (if documented)
-- Impact
-- Tech-debt status (remediated / logged / accepted)
-
-### Side Effects Detected
-
-Concrete unintended changes with evidence and whether they are harmful.
-
-### Verification Evidence
-
-The commands run and their results (tests / lint / typecheck / build).
-
-### Recommendation
-
-- Fix now (list items) / accept and log as tech debt / rewind to planning / proceed to Gate C3.
-
-### Implementation Handoff
-
-Explicitly state whether the work is suitable to proceed to Gate C3 (human review) or
-whether remediation is required first.
 
 ## Severity
 

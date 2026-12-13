@@ -135,16 +135,11 @@ Ensure that:
 - dependencies are reflected in execution order
 - unresolved implementation-critical decisions are not silently assumed
 
-Run a **hidden-task pass** over every obvious change before finalizing
-subplans. For each obvious change, probe: signature change → every call
-site; new enum/status → every match/if/parser/serializer branch; new wire
-format → producer AND parser (+ LLM in-context examples / prompt params);
-new DB field → migration + response model + FE type/hook/render branch;
-new flag → both branches; new endpoint behaviour → auth/errors/audit;
-hardcoded value now varying → parametrize with old default; rename →
-honesty of name; tests/fixtures/seed; docs/ledger/stubs. Tag every
-implementation step `[obvious]` or `[hidden]`; zero `[hidden]` steps means
-the checklist was not run.
+Run a **hidden-task pass** over every obvious change before finalizing subplans:
+- signature change → every call site; new enum/status → every branch; new wire format → producer + parser
+- new DB field → migration + model + FE type/render; new flag → both branches; new endpoint → auth/errors/audit
+- hardcoded value now varying → parametrize; rename/tests/fixtures/docs included
+- Tag every step `[obvious]`/`[hidden]`; zero `[hidden]` = checklist not run. Example: new status `refunded` → match in `charge.py:42` + serializer + FE badge.
 
 Do not add detailed implementation decisions that are unnecessary for planning.
 
@@ -200,16 +195,6 @@ Structure:
 ## Success Criteria
 
 ## Open Questions
-```
-
-When the PM-Provided PRD fork applies, append:
-
-```markdown
-## PRD Reconciliation
-
-| Item | Provided | Adopted As | Notes |
-|------|----------|------------|-------|
-| ...   | ...      | accepted / modified / rejected | why |
 ```
 
 Note: this structure is used by `prd.md` only; the `implan.md` and `subplan_*.md`
@@ -316,20 +301,12 @@ What this subplan exposes to later subplans:
 
 ## Error Handling
 
-## Decisions
-
-<X over Y — reason, one line each. Detail for this area only.>
-
-## Risks → Mitigations
-
 ## Testing
 
 ## Acceptance Criteria
-
-## Migration + Rollback
-
-<steps to migrate, steps to revert for this area. `None` if not applicable.>
 ```
+
+Decisions / Risks / Migration + Rollback live in `implan.md` only (system-wide); subplans hold area Detail.
 
 Implementation steps must be explicit, ordered, and sufficient for another agent to execute without making unresolved architectural decisions.
 
@@ -345,22 +322,6 @@ logic → editing → frontend); put a thin end-to-end tracer slice early when
 it de-risks the design. Reuse lines: every step carries one
 (`Reuse: mirror path:line (shape, conf high|med|low). Rules: ...`); standalone
 `reuse_recon.md` exists only on divergence / correction / genuinely new code.
-
-Subplans additionally include:
-
-```markdown
-## Docs to Read First
-
-## File Map
-
-| File | Status | Responsibility |
-|------|--------|----------------|
-| ...  | create / modify | one line |
-
-## Verification (staging e2e)
-
-## Rollback (safe revert)
-```
 
 ---
 

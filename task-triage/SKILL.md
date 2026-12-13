@@ -72,40 +72,12 @@ Prefer repository evidence over assumptions.
 
 Do not investigate unrelated parts of the repository.
 
-### Layer trace (end-to-end, mandatory for features)
+### Layer trace + evidence + scope + provider
 
-Trace the task through every applicable layer; mark each as audited, N/A
-(with reason), or NOT audited (with reason — this is a declared blind spot,
-not a silent gap):
+Trace every applicable layer (DB/migrations, services, workers, integrations, scheduler, API, FE fetcher/components/state, config, infra, observability) — mark audited / N/A / NOT audited with reason.
+Every claim cites `file:line`/query/output; read before quoting; note staging vs prod; say if unreproducible. Record naive-build damage (regressions, drift, consumers).
 
-DB/schema/migrations, services, workers/queue, external integrations,
-scheduler, HTTP API, FE fetcher, FE components/pages, FE state/flags,
-config/per-tenant, infra/deploy, observability.
-
-A backend-only audit is not sufficient for a full-stack task.
-
-### Evidence rules
-
-- Every behavioural claim cites `file:line`, a table/query, or observed output.
-- Read code before quoting behaviour; never infer timing/state/async from
-  structure alone.
-- When DB state is involved, check both staging and prod state; say which
-  env each finding came from.
-- If unreproducible or unisolated, say so explicitly.
-
-### Scope of damage
-
-Record what breaks if the task is built naively (what regresses, what data
-shape drifts, which consumers break) — one short section in `triage.md`.
-
-### Provider-constraint branch
-
-When the task depends on a third-party provider (Meta, Stripe, Twilio,
-OpenAI/Anthropic, AWS, Apple, etc.): use official docs first, cross-check
-load-bearing claims against a second official page, date every citation
-`(retrieved YYYY-MM-DD)`, and flag honest gaps
-(`Not documented as of <date>; needs provider support ticket`) instead of
-guessing. Persist findings via the `research-log` skill.
+Provider dependancy: official docs first, 2nd-page cross-check, dated citations, honest gaps via `research-log`. Example: `auth.py:42` audited, FE state NOT audited (no session access).
 
 ---
 

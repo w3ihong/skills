@@ -85,6 +85,10 @@ rule ("signature, not keyword") holds on any stack):
 Grep locates; **Read confirms**. Distinguish exemplar (mirror this) from
 consumer (merely uses it).
 
+### Phase 2b — Frontend token pass (merged frontend recon)
+
+For UI tasks, answer before JSX: color tokens (theme/config/CSS vars, actual names, no hex), typography tokens, reusable components (structural search, shared UI dir), breakpoints (exact names + px, unknown prefixes no-op), sibling patterns (≥3 nearest shells: rounding/shadow/padding), smells NOT to copy (linter-disables, `any`-casts, hardcoded values, dead markup). Delegate >500 files to Explore; demand exact names + import paths. Emit as frontend section of `reuse_recon.md` (or 3-line `Reuse:` summary when clean): `Tokens / Typography / Components / Utilities / Breakpoints / Sibling / Smells`. Then: every color a token, every component reused/matching, every breakpoint from config.
+
 ### Phase 3 — Ground-truth confirmation
 
 Read the top candidate(s) yourself. Ask: does this actually do what the

@@ -13,15 +13,6 @@ or implementation retrieves information from **outside this codebase**
 probes), that finding survives as one dated doc plus an index row — instead
 of evaporating in chat and being re-fetched next session.
 
-## Why it is added (justification)
-
-The loop does external research (notably Meta/Stripe constraint checks in
-triage) but persists nothing: same questions get re-fetched every task,
-undated claims rot, and unverified findings get quoted as fact. This skill
-closes that traceability gap at near-zero cost (one small doc per
-question-domain). Internal codebase recon (read/grep/glob over your own
-code) is NOT logged here — that belongs to triage/reuse-recon.
-
 ## When to Use
 
 Use when any stage fetched outside info worth keeping: provider constraint
