@@ -167,11 +167,18 @@ Status: PASS
 
 (one of `PASS` / `PASS WITH ISSUES` / `FAIL`). Then:
 
+- **Summary:** a 2-line, feature-level description of what the diff
+  observably enables (e.g. "Users can now generate monthly reports with
+  configurable columns" or "Workspace swap is now gated behind RBAC").
+  Capability language only — never intent ("to fix", "as requested"),
+  never a spec claim. Pure refactors/chores get one honest line ("No
+  user-visible change: internal refactor of X").
 - **Spec-conformity banner** (always present, exactly this meaning): the
   reviewer has not read any plan or spec. Spec conformity is a HUMAN CHECK
-  at G3: map the inventory below against `implan.md` / `prd.md` acceptance
-  criteria. Nothing in this file confirms or denies spec compliance.
-- **What the diff introduced:** the §2 inventory, grouped by file.
+  at G3: map the summary + inventory below against `implan.md` / `prd.md`
+  acceptance criteria. Nothing in this file confirms or denies spec compliance.
+- **What the diff introduced:** the §2 inventory, grouped by file (the
+  evidence behind the summary).
 - **Scorecard:** Completeness / Correctness / Coherence, one line each
   (met / gaps) — blind-sense: Completeness = every hunk inventoried or
   marked NOT AUDITED; Correctness = checks re-run green, no
@@ -192,8 +199,8 @@ Status: PASS
   failure is the plan's fault is the human's call at G3 — the reviewer
   cannot know.)
 
-Human at G3 sees the banner, the inventory, the scorecard, CRITICAL
-findings, and the Go-live list. The rest stays in the file.
+Human at G3 sees the summary, the banner, the inventory, the scorecard,
+CRITICAL findings, and the Go-live list. The rest stays in the file.
 
 ## Severity
 
