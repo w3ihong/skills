@@ -153,24 +153,23 @@ Statuses:
 
 Do not make architectural decisions that belong to the planning stage unless necessary to explain the diagnosis.
 
-### Design tree and frontier (Gate C1 input quality)
+### Question rounds (Gate C1 input quality)
 
 `C1 Gate Items` form a decision tree: a decision that depends on another sits
-below it. The **frontier** is the set of items whose prerequisites are already
-settled — only those are askable now.
+below it. Ask only items whose prerequisites are already settled (the **ready**
+items); everything else waits for a later round.
 
 - Verify against code before asking — never ask the human what the repo can
   answer. Facts are the agent's job: delegate larger lookups to an Explore
   subagent with fresh context.
-- Ask the frontier in one round: every frontier item, highest-risk first, kept
-  tight (typically 2–4). No one-at-a-time dribble, no 20-question walls. A
-  question whose answer depends on an open item waits for a later round, not
-  this one.
+- Ask all ready items in one round, highest-risk first, kept tight (typically
+  2–4). No one-at-a-time dribble, no 20-question walls. A question whose answer
+  depends on an open item waits for a later round, not this one.
 - Word each item so "yes" confirms its `Lean`. Keep the 2-line item format
   (`Problem:` + `Lean:`).
-- After the human answers a round, record it and recompute the frontier. Repeat
-  until the **frontier is empty**: every branch visited, every fact looked up,
-  nothing silently assumed.
+- After the human answers a round, record it and find which items are ready now.
+  Ask them next. Stop when every C1 item is `[CONFIRMED]`: every branch visited,
+  every fact looked up, nothing silently assumed.
 - Never hallucinate: an unverified value/name/threshold is an open item with
   `Lean: [UNRESOLVED]`.
 - Proposed defaults stay tagged `[PROPOSED: <lean>]` until the human confirms
@@ -265,12 +264,12 @@ If `triage.md` contains any `C1 Gate Items` not marked `[CONFIRMED]`, STOP.
 - Do not resolve human-facing decisions yourself.
 - Do not create any gate file. There is no standalone
   `gate_requirements.md`.
-- The orchestrator presents the frontier `C1 Gate Items` to the human
-  (Problem + Lean per item), round by round until the frontier is empty.
+- The orchestrator presents the ready `C1 Gate Items` to the human
+  (Problem + Lean per item), round by round until every item is confirmed.
 - Answers resolved at Gate C1 are recorded in place in `triage.md` line 2
   (`Lean: <original> → Decision: <verbatim>`), status flipped to
   `[CONFIRMED]`, and the `<!-- C1: ... -->` marker flipped to RESOLVED when
-  the frontier is empty and all REQUIRED/ARCH items are confirmed.
+  all REQUIRED/ARCH items are confirmed.
 - G2 rejections later append new `## Gate Log` entries the same way (what to
   change + why); the G3 outcome is recorded in the `verification.md` footer
   + archive note, with a pointer bullet here.

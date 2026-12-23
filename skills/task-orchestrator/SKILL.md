@@ -155,9 +155,9 @@ line 2 is `Lean:` (the human's decision replaces line 2 in place:
 `UNCERTAINTY`. Every gate event appends one `## Gate Log` bullet in
 `triage.md`.
 
-**Re-pitch on "wait, what?"**: if the human says a gate summary didn't land,
-stop pushing forward. Re-pitch that point from the top — a little context
-first, plain words, the repo's own vocabulary. No jargon dump.
+**Explain again on "wait, what?"**: if the human says a gate summary didn't
+land, stop pushing forward. Explain that point again from the top — a little
+context first, plain words, the repo's own vocabulary. No jargon dump.
 
 ### GATE C1 — Clarify requirements (after triage, before planning)
 
@@ -165,19 +165,19 @@ first, plain words, the repo's own vocabulary. No jargon dump.
    larger fact lookups to an Explore subagent with fresh context.
 2. Present a concise summary of `triage.md`: problem, root cause / gap, affected areas,
    downstream effects, risks.
-3. Present the **frontier** — the `C1 Gate Items` whose prerequisites are
-   already settled — as 2-line items (`Problem:` + `Lean:` per item, highest
-   risk first, typically 2–4). Word each so "yes" confirms its `Lean`. Items
-   that depend on an open item wait for a later round.
-4. Ask the human to confirm or resolve each frontier item (use your platform's
+3. Present the **ready** `C1 Gate Items` — those whose prerequisites are already
+   settled — as 2-line items (`Problem:` + `Lean:` per item, highest risk
+   first, typically 2–4). Word each so "yes" confirms its `Lean`. Items that
+   depend on an open item wait for a later round.
+4. Ask the human to confirm or resolve each ready item (use your platform's
    structured-question feature when available, otherwise a plain list).
 5. Record the answers in `triage.md`: flip each entry to `[CONFIRMED]` with
    line 2 `Lean: <original> → Decision: <verbatim>`, and append a `## Gate Log`
-   entry (verbatim enough to act on). Recompute the frontier: items whose
-   prerequisites are now settled join the next round. Repeat steps 3–5 until
-   the **frontier is empty** — every branch visited, every fact looked up,
-   nothing silently assumed. Then flip the `<!-- C1: ... -->` marker to
-   RESOLVED and proceed. Create no other file.
+   entry (verbatim enough to act on). After each round, find which items are
+   ready now and ask those next. Repeat steps 3–5 until every C1 item is
+   confirmed — every branch visited, every fact looked up, nothing silently
+   assumed. Then flip the `<!-- C1: ... -->` marker to RESOLVED and proceed.
+   Create no other file.
 6. Only then proceed to PLANNING. Planning re-reads `triage.md`, so re-plans
    can never wipe G1 history.
 
