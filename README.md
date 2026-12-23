@@ -29,6 +29,7 @@ Runtime skills live under `skills/`. Do not place setup docs in that directory.
 | `implementation-validation` | Independent blind reviewer of the finished diff. |
 | `frontend-ui` | Implements frontend UI with component reuse and design-system consistency. |
 | `research-log` | Persists external research as dated, indexed Markdown in the task folder. |
+| `writing-for-agents` | Reference for writing agent-consumed docs: context pointers, hierarchy, completion criteria, leading words, pruning. |
 
 ## Install
 

@@ -139,7 +139,7 @@ Types:
 
 - `REQUIRED` — blocks a sound plan, must be resolved at C1.
 - `ARCH` — needs an explicit architectural choice at C1.
-- `UNCERTAINTY` — investigation could not establish the answer; human input or accepted gap needed.
+- `UNCERTAINTY` — investigation could not establish the answer; human input, a third-party questionnaire, or an accepted gap needed.
 
 Implementation detail never goes here — decide it during planning or
 implementation.
@@ -153,18 +153,50 @@ Statuses:
 
 Do not make architectural decisions that belong to the planning stage unless necessary to explain the diagnosis.
 
-### Question discipline (Gate C1 input quality)
+### Design tree and frontier (Gate C1 input quality)
 
-- Verify against code before asking — never ask the human what the repo can answer.
-- Ask in rounds of 2–4 tightly-scoped questions (highest-risk first);
-  no one-at-a-time dribble, no 20-question walls. Resolve dependencies in
-  order (A before dependent B).
+`C1 Gate Items` form a decision tree: a decision that depends on another sits
+below it. The **frontier** is the set of items whose prerequisites are already
+settled — only those are askable now.
+
+- Verify against code before asking — never ask the human what the repo can
+  answer. Facts are the agent's job: delegate larger lookups to an Explore
+  subagent with fresh context.
+- Ask the frontier in one round: every frontier item, highest-risk first, kept
+  tight (typically 2–4). No one-at-a-time dribble, no 20-question walls. A
+  question whose answer depends on an open item waits for a later round, not
+  this one.
+- Word each item so "yes" confirms its `Lean`. Keep the 2-line item format
+  (`Problem:` + `Lean:`).
+- After the human answers a round, record it and recompute the frontier. Repeat
+  until the **frontier is empty**: every branch visited, every fact looked up,
+  nothing silently assumed.
 - Never hallucinate: an unverified value/name/threshold is an open item with
   `Lean: [UNRESOLVED]`.
 - Proposed defaults stay tagged `[PROPOSED: <lean>]` until the human confirms
   them at Gate C1.
 - One item covers problem + lean together. No duplicate entries across
   sections.
+
+### Questionnaire (UNCERTAINTY held by someone else)
+
+When an `UNCERTAINTY` answer lives with a third party (client, vendor, domain
+owner), do not ask the human to guess. Write
+`docs/task/<task-name>/questionnaire-<slug>.md` and point the item's `Problem:`
+line at it. Structure:
+
+- Header: Purpose (the decision riding on it), From / To / How answers will be
+  used.
+- Context: one paragraph orienting a recipient who wasn't in the room.
+- How to answer: deadline, rough effort; partial and "I don't know" answers
+  welcome.
+- Questions grouped by theme, most-important-first. One idea per question,
+  never compound, with an answer stub directly beneath and a one-line "why
+  this matters" only where the question could be misread.
+- Closing catch-all: anything we didn't ask that we should know?
+
+At Gate C1 the item is presented as "send this questionnaire", not a question
+for the human to answer now.
 
 ---
 
@@ -233,12 +265,12 @@ If `triage.md` contains any `C1 Gate Items` not marked `[CONFIRMED]`, STOP.
 - Do not resolve human-facing decisions yourself.
 - Do not create any gate file. There is no standalone
   `gate_requirements.md`.
-- The orchestrator presents the `C1 Gate Items` list to the human (Problem +
-  Lean per item).
+- The orchestrator presents the frontier `C1 Gate Items` to the human
+  (Problem + Lean per item), round by round until the frontier is empty.
 - Answers resolved at Gate C1 are recorded in place in `triage.md` line 2
   (`Lean: <original> → Decision: <verbatim>`), status flipped to
   `[CONFIRMED]`, and the `<!-- C1: ... -->` marker flipped to RESOLVED when
-  done.
+  the frontier is empty and all REQUIRED/ARCH items are confirmed.
 - G2 rejections later append new `## Gate Log` entries the same way (what to
   change + why); the G3 outcome is recorded in the `verification.md` footer
   + archive note, with a pointer bullet here.
