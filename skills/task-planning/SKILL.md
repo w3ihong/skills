@@ -48,6 +48,16 @@ docs/task/<task-name>/triage.md
 
 Use both sources when constructing the plan.
 
+## Role and Delegation
+
+Runs in the parent thread by default (single writer). A controller may delegate
+it to one fresh agent — never fan out planning — with the packet: `ramble.md`,
+`triage.md` (including confirmed C1 answers and Gate Log), repo convention file
+path, and the output paths.
+
+A fresh planner does not ask the human: on a blocker or coverage rewind, stop
+and return `REWIND: TRIAGE` or `NEEDS_HUMAN: <question>` to the parent.
+
 ---
 
 ---

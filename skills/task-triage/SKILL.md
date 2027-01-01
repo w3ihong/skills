@@ -38,6 +38,27 @@ User stated goal if called directly
 
 ---
 
+## Role and Delegation
+
+Run as a fresh agent whenever the runtime can hand work to one. The parent
+stays out of triage and keeps Gate C1. If no fresh-agent capability exists,
+run inline and note `DEGRADED: single-context` at the top of `triage.md`.
+
+Packet: `ramble.md` path, task folder path, repo convention file path
+(`AGENTS.md`), and the `triage.md` output path. No prior conversation or
+orchestrator reasoning.
+
+The layer trace (§2) may fan out to parallel fresh lookup agents, up to four at
+a time, one per layer or evidence area (DB/migrations, services, API, frontend,
+config/infra, provider docs). Merge their findings into `triage.md`; this stage
+is its single writer.
+
+Ask the human nothing. Stop after `triage.md` and leave `C1 Gate Items` for the
+parent to present. Write `triage.md` and return one line: open C1 item count +
+artifact path.
+
+---
+
 # Workflow
 
 ## 1. Understand the Task
@@ -160,8 +181,8 @@ below it. Ask only items whose prerequisites are already settled (the **ready**
 items); everything else waits for a later round.
 
 - Verify against code before asking — never ask the human what the repo can
-  answer. Facts are the agent's job: delegate larger lookups to an Explore
-  subagent with fresh context.
+  answer. Facts are the agent's job: delegate larger lookups to a fresh lookup
+  agent with no prior context.
 - Ask all ready items in one round, highest-risk first, kept tight (typically
   2–4). No one-at-a-time dribble, no 20-question walls. A question whose answer
   depends on an open item waits for a later round, not this one.

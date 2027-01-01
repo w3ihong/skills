@@ -42,6 +42,20 @@ If the plan is too incomplete to evaluate, identify what is missing rather than 
 
 Required: existing plan (`implan.md` + `subplan_*.md` / `prd.md`). Repo context: convention file (`AGENTS.md`), arch docs, existing patterns.
 
+## Role and Delegation
+
+Run as a fresh isolated agent whenever the runtime can hand work to one; never
+run this evaluation in the thread that wrote the plan. If no fresh-agent
+capability exists, run inline and open `eval.md` with `DEGRADED: single-context`.
+
+Packet: paths to `implan.md`, `subplan_*.md`, `prd.md` (when present),
+`triage.md`, the repo convention file (`AGENTS.md`), and the `eval.md` output
+path. No planner conversation, reasoning, or summary — judge the plan as written
+against the repository.
+
+Ask the human nothing. Write `eval.md` and return one line: `Status:` value +
+artifact path.
+
 ## Workflow
 
 ### 1. Validate Requirements

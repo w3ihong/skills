@@ -52,6 +52,21 @@ Do not use when:
 - The task failed during implementation and is being rewound (validate the new plan instead).
 - The change is trivial and already verified against acceptance criteria with no meaningful risk.
 
+## Role and Delegation
+
+Run as a fresh isolated agent — never as a continuation of the implementation
+thread, and never in a context that has seen the task folder or the implementer's
+reasoning. Fresh context is the isolation mechanism that makes the blind review
+real. If no fresh-agent capability exists, run inline and open `verification.md`
+with `DEGRADED: single-context`.
+
+Packet: the diff pointer only (base/head SHAs, branch names, or the worktree
+scope/file list), the repo convention file path (`AGENTS.md`), and the
+`verification.md` output path. Nothing else.
+
+Ask the human nothing directly; return blockers to the parent. Write
+`verification.md` and return one line: `Status:` value + artifact path.
+
 ## Inputs
 
 Allowed — and this is the whole evidence base:
@@ -258,8 +273,9 @@ has not read the plan).
 
 ### No diff available
 
-Stop and ask the human for a diff range. Produce `verification.md` with the
-limitation noted and a conservative status (FAIL, not PASS).
+Stop and return the missing diff range to the parent; when run inline, ask the
+human. Produce `verification.md` with the limitation noted and a conservative
+status (FAIL, not PASS).
 
 ### Partially reviewable diff
 

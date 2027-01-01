@@ -31,6 +31,10 @@ Runtime skills live under `skills/`. Do not place setup docs in that directory.
 | `research-log` | Persists external research as dated, indexed Markdown in the task folder. |
 | `writing-for-agents` | Reference for writing agent-consumed docs: context pointers, hierarchy, completion criteria, leading words, pruning. |
 
+## Delegation
+
+Skills stay harness-agnostic: they request a fresh agent context by capability, never by tool name. When the runtime can delegate, `task-orchestrator` runs investigation and review stages in fresh isolated agents and keeps gates and single-writer work in the parent. When it cannot, the stage runs inline and is marked `DEGRADED: single-context`.
+
 ## Install
 
 Point an agent at this repo and ask it to install the skills into the project. The agent should follow `INSTALL.md`.
