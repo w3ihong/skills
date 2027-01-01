@@ -19,6 +19,20 @@ Use when `docs/task/<task-name>/implan.md` exists. Else run Task Planning skill 
 
 ---
 
+## Role and Delegation
+
+Runs in one writer thread. By default that is the parent thread; a controller
+may delegate it to a single fresh implementation agent (whole plan, or one agent
+per execution phase). Never fan out implementation agents over overlapping
+files. Packet: `implan.md`, the owning `subplan_*.md` paths, repo convention
+file path, execution-phase range, and the `frontend-ui` skill for UI tasks.
+
+The agent updates `implan.md` checkboxes and returns `NEEDS_HUMAN: <question or
+blocker>` on a stop condition instead of asking the human; the parent handles
+the question and re-dispatches.
+
+---
+
 # Workflow
 
 ## 1. Locate the task

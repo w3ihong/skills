@@ -37,6 +37,25 @@ Do not use when:
 - Which repos are in play. Name repos/layers NOT searched explicitly —
   they are assumed gaps.
 
+## Role and Delegation
+
+Run as a fresh agent whenever the runtime can hand work to one. If no
+fresh-agent capability exists, run inline and mark the result
+`DEGRADED: single-context` (in `reuse_recon.md` when written, otherwise in the
+stage's return line).
+
+Packet: `implan.md` + `subplan_*.md` paths (or the feature description in
+FEATURE mode), repos in play and repos NOT searched, repo convention file path,
+and the output path(s).
+
+Independent repos, layers, or capability groups may fan out to parallel fresh
+agents, up to four at a time; they return findings and this stage merges them.
+This stage is the single writer for `reuse_recon.md` and the additive `Reuse:`
+lines in subplans.
+
+Return one line: clean / N findings + artifact path (or "subplan `Reuse:` lines
+only").
+
 ## Workflow
 
 ### Phase 0 — Anchor bootstrap (per repo)
@@ -87,7 +106,7 @@ consumer (merely uses it).
 
 ### Phase 2b — Frontend token pass (merged frontend recon)
 
-For UI tasks, answer before JSX: color tokens (theme/config/CSS vars, actual names, no hex), typography tokens, reusable components (structural search, shared UI dir), breakpoints (exact names + px, unknown prefixes no-op), sibling patterns (≥3 nearest shells: rounding/shadow/padding), smells NOT to copy (linter-disables, `any`-casts, hardcoded values, dead markup). Delegate >500 files to Explore; demand exact names + import paths. Emit as frontend section of `reuse_recon.md` (or 3-line `Reuse:` summary when clean): `Tokens / Typography / Components / Utilities / Breakpoints / Sibling / Smells`. Then: every color a token, every component reused/matching, every breakpoint from config.
+For UI tasks, answer before JSX: color tokens (theme/config/CSS vars, actual names, no hex), typography tokens, reusable components (structural search, shared UI dir), breakpoints (exact names + px, unknown prefixes no-op), sibling patterns (≥3 nearest shells: rounding/shadow/padding), smells NOT to copy (linter-disables, `any`-casts, hardcoded values, dead markup). Delegate scans over 500 files to a fresh lookup agent; demand exact names + import paths. Emit as frontend section of `reuse_recon.md` (or 3-line `Reuse:` summary when clean): `Tokens / Typography / Components / Utilities / Breakpoints / Sibling / Smells`. Then: every color a token, every component reused/matching, every breakpoint from config.
 
 ### Phase 3 — Ground-truth confirmation
 

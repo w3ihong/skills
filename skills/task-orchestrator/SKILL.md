@@ -62,6 +62,43 @@ Do not use when:
 - The task is trivial and only ramble → implementation is warranted without gates.
 - Investigating or planning a single stage in isolation.
 
+## Delegation
+
+Stages that are independent, read-heavy, or need a fresh pair of eyes run in a
+**fresh agent context**. Gates, single-writer work, and anything that needs the
+human stay in the parent thread.
+
+This is capability-based, not harness-specific: when the runtime can hand work
+to a fresh agent, delegate; when it cannot, run the stage inline and mark the
+result `DEGRADED: single-context` so the run is never silently single-threaded.
+
+| Stage | Mode |
+| ----- | ---- |
+| PLAN-EVALUATION | Required: fresh isolated agent, never the planning thread |
+| IMPLEMENTATION-VALIDATION | Required: fresh isolated agent, blind to all task docs |
+| TRIAGE | Fresh agent by default; fan out layer lookups |
+| REUSE-RECON | Fresh agent by default; fan out independent repos/layers |
+| External research lookups | Fresh lookup agents per question when useful; findings persist via `research-log` |
+| PLANNING, IMPLEMENTATION | Parent thread by default (single writer); a controller may delegate to one fresh agent, never fan out |
+| Gates C1–C3, INIT, CLOSE, orchestrator decisions | Never delegated |
+
+Delegation contract:
+
+- **Packet only.** Pass the stage's packet: artifact paths, repo convention file
+  path, output path, and the stage skill (by ID or file path, whichever the
+  runtime supports). No conversation history, no task narrative, no prior stage
+  reasoning.
+- **Artifact on disk is the return.** The fresh agent writes its artifact
+  (`triage.md`, `eval.md`, `verification.md`, `reuse_recon.md` / `Reuse:` lines)
+  and returns one line: status + artifact path. The parent reads the artifact,
+  not the return prose.
+- **Wait and retry.** Wait for the agent to finish; on an empty or incomplete
+  return, retry once with the same packet.
+- **Bounded fan-out.** Independent units may run as parallel fresh agents, up to
+  four at a time; one writer per artifact.
+- **Humans stay in the parent.** A fresh agent never asks the human; if it hits a
+  blocker it returns it to the parent, which asks the human.
+
 ## Inputs
 
 - A task name (folder under `docs/task/`).
@@ -95,13 +132,13 @@ missing or contradictory), ask the human rather than guessing.
 | Stage                   | Action                                                            |
 | ----------------------- | ----------------------------------------------------------------- |
 | INIT                    | Scaffold `docs/task/<task-name>/`, write `ramble.md` raw (never cleaned) |
-| TRIAGE                  | Load and follow the `task-triage` skill                            |
+| TRIAGE                  | Delegate to a fresh `task-triage` agent (see Delegation)           |
 | GATE C1                 | Run the C1 gate (see Gate Mechanics; record in triage.md, no file) |
-| PLANNING                | Load and follow the `task-planning` skill                          |
-| PLAN-EVALUATION         | Load and follow the `plan-evaluation` skill → writes `eval.md`     |
+| PLANNING                | Load and follow the `task-planning` skill (parent thread by default; see Delegation) |
+| PLAN-EVALUATION         | Delegate to a fresh `plan-evaluation` agent (see Delegation) → writes `eval.md` |
 | GATE C2                 | Run the C2 gate (see Gate Mechanics; stamp implan + Gate Log)      |
-| IMPLEMENTATION          | Load and follow the `task-implementation` skill                    |
-| IMPLEMENTATION-VALIDATION | Load and follow the `implementation-validation` skill             |
+| IMPLEMENTATION          | Load and follow the `task-implementation` skill (parent thread by default; see Delegation) |
+| IMPLEMENTATION-VALIDATION | Delegate to a fresh isolated `implementation-validation` agent (see Delegation) → writes `verification.md` |
 | GATE C3                 | Run the C3 gate (see Gate Mechanics; record in verification.md)    |
 | CLOSE                   | Finalize: update docs if needed, move task to completed state      |
 
@@ -119,7 +156,7 @@ No code change → close with a note. Record lane (+ `Recon: skipped - <reason>`
 
 ## 3b. Recon-need test
 
-Recon runs when any holds: touches unread code; 2+ exemplars diverge; adds tables/endpoints/RLS/views; frontend touches unread surfaces. Else skip with header line. Needed → dispatch `reuse-recon` between PLANNING and PLAN-EVALUATION.
+Recon runs when any holds: touches unread code; 2+ exemplars diverge; adds tables/endpoints/RLS/views; frontend touches unread surfaces. Else skip with header line. Needed → delegate `reuse-recon` to a fresh agent (see Delegation) between PLANNING and PLAN-EVALUATION; fan out independent repos/layers.
 
 ## 4. Decision Tables
 
@@ -162,7 +199,7 @@ context first, plain words, the repo's own vocabulary. No jargon dump.
 ### GATE C1 — Clarify requirements (after triage, before planning)
 
 1. Verify against code first. NEVER ask what the repo can answer. Delegate
-   larger fact lookups to an Explore subagent with fresh context.
+   larger fact lookups to a fresh lookup agent with no prior context.
 2. Present a concise summary of `triage.md`: problem, root cause / gap, affected areas,
    downstream effects, risks.
 3. Present the **ready** `C1 Gate Items` — those whose prerequisites are already
@@ -244,11 +281,17 @@ context first, plain words, the repo's own vocabulary. No jargon dump.
 - External findings (provider docs, vendor constraints) persist via the
   `research-log` skill to `docs/task/<task-name>/research/` + `INDEX.md`
   instead of living only in chat.
+- Delegated stages return their artifact path; when a stage ran inline
+  because the runtime has no fresh-agent capability, the parent records
+  `DEGRADED: single-context`.
 
 ## Constraints
 
-- Do not perform triage, planning, evaluation, implementation, or validation yourself;
-  load and follow the respective stage skill.
+- Do not perform a delegated stage's work in the parent when a fresh agent is
+  available; hand it the stage's packet (see Delegation). For parent-run stages,
+  load and follow the stage skill.
+- Do not paste conversation history or your own reasoning into a stage packet.
+- Do not let a fresh agent ask the human; it returns blockers to the parent.
 - Do not fabricate gate decisions or statuses.
 - Do not skip gates. (Lane A skips design — there is none — and the eval gate only; G1/G2-light/G3 stay.)
 - Do not write production code as part of orchestration.
